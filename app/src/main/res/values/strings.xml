@@ -100,6 +100,25 @@
     <string name="feed_offline">Waiting for a connection…</string>
     <string name="feed_failed">Couldn\'t load stories.</string>
     <string name="just_now">Just now</string>
+    <string name="story_title">Story</string>
+    <string name="story_loading">Loading story…</string>
+    <string name="story_missing">This story isn\'t available.</string>
+    <string name="story_failed">Couldn\'t load this story.</string>
+    <string name="comments_loading">Loading comments…</string>
+    <string name="comments_empty">No comments yet.</string>
+    <string name="comments_failed">Couldn\'t load comments.</string>
+    <string name="write_comment">Write a comment…</string>
+    <string name="write_reply">Write a reply…</string>
+    <string name="reply">Reply</string>
+    <string name="cancel">Cancel</string>
+    <string name="replying_to">Replying to %1$s</string>
+    <plurals name="view_more_replies">
+        <item quantity="one">View %1$d more reply</item>
+        <item quantity="other">View %1$d more replies</item>
+    </plurals>
+    <string name="send_comment">Send comment</string>
+    <string name="like_action">Like, %1$s</string>
+    <string name="unlike_action">Unlike, %1$s</string>
     <plurals name="likes_count">
         <item quantity="one">%1$d like</item>
         <item quantity="other">%1$d likes</item>

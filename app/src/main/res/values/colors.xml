@@ -27,6 +27,7 @@
     <color name="tt_avatar_sky">#CDE4FA</color>
     <color name="tt_outline">#8E959C</color>
     <color name="tt_divider">#CBD0D5</color>
+    <color name="tt_disabled">#B9C6C7</color>
     <color name="tt_text_primary">#1E2328</color>
     <color name="tt_text_secondary">#5F666D</color>
     <color name="tt_text_on_navy">#FFFFFF</color>

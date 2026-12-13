@@ -50,6 +50,13 @@ class PassLayout @JvmOverloads constructor(context: Context, attrs: AttributeSet
         canvas.drawPath(outline, fill)
     }
 
+    override fun onDrawForeground(canvas: Canvas) {
+        canvas.save()
+        canvas.clipPath(outline)
+        super.onDrawForeground(canvas)
+        canvas.restore()
+    }
+
     private fun cutOutline(notchY: Float) {
         val notches = Path().apply {
             addCircle(0f, notchY, notch, Path.Direction.CW)

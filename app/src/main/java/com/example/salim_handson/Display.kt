@@ -3,7 +3,6 @@ package com.example.salim_handson
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
-import android.text.format.DateUtils
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -18,8 +17,10 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.children
 import androidx.core.view.updateLayoutParams
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.DocumentChange
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
@@ -30,7 +31,9 @@ import kotlin.math.roundToInt
 class Display : AppCompatActivity() {
     private val conn = FirebaseFirestore.getInstance()
     private val authors = mutableMapOf<String, String>()
+    private val liked = mutableSetOf<String>()
     private var listener: ListenerRegistration? = null
+    private var likesListener: ListenerRegistration? = null
     private var island: String? = null
     private var limit = PAGE
     private var failed = false
@@ -116,6 +119,17 @@ class Display : AppCompatActivity() {
             listen()
         }
 
+        likesListener = conn.collection("tbl_likes").whereEqualTo("user_id", Session.CURRENT_USER_ID)
+            .addSnapshotListener { likes, error ->
+                if (likes == null) {
+                    Toast.makeText(this, "Failed: ${error?.message}", Toast.LENGTH_LONG).show()
+                    return@addSnapshotListener
+                }
+                liked.clear()
+                likes.forEach { liked.add(it.getString("post_id").orEmpty()) }
+                findViewById<LinearLayout>(R.id.vlayoutAJS).children.forEach { showHeart(it) }
+            }
+
         listen()
     }
 
@@ -127,6 +141,7 @@ class Display : AppCompatActivity() {
 
     override fun onDestroy() {
         listener?.remove()
+        likesListener?.remove()
         super.onDestroy()
     }
 
@@ -161,9 +176,12 @@ class Display : AppCompatActivity() {
                     return@addSnapshotListener
                 }
                 val fromCache = documents.metadata.isFromCache
-                if (vlayout.childCount != documents.size() || documents.documentChanges.isNotEmpty() ||
-                    fromCache != shownFromCache
-                ) {
+                val changes = documents.documentChanges
+                val sameCards = vlayout.childCount == documents.size() && fromCache == shownFromCache &&
+                    changes.all { it.type == DocumentChange.Type.MODIFIED && it.oldIndex == it.newIndex }
+                if (sameCards) {
+                    changes.forEach { showCounts(vlayout.getChildAt(it.newIndex), it.document) }
+                } else {
                     shownFromCache = fromCache
                     vlayout.removeAllViews()
                     documents.forEach { showPost(vlayout, it, places) }
@@ -185,9 +203,6 @@ class Display : AppCompatActivity() {
         val txtUsername = template.findViewById<TextView>(R.id.txtUsernameAJS)
         val txtInitials = template.findViewById<TextView>(R.id.txtInitialsAJS)
         val txtContent = template.findViewById<TextView>(R.id.txtContentAJS)
-        val txtLikes = template.findViewById<TextView>(R.id.txtLikesAJS)
-        val txtComments = template.findViewById<TextView>(R.id.txtCommentsAJS)
-        val txtDate = template.findViewById<TextView>(R.id.txtDateAJS)
 
         val place = document.getString("destination").orEmpty()
         val destination = places.find { it.place == place }
@@ -198,20 +213,13 @@ class Display : AppCompatActivity() {
         txtProvince.setTextColor(ink)
         txtContent.text = document.getString("content").orEmpty()
 
-        val likes = document.getLong("likes_count")?.toInt() ?: 0
-        val comments = document.getLong("comments_count")?.toInt() ?: 0
-        txtLikes.text = likes.toString()
-        txtLikes.contentDescription = resources.getQuantityString(R.plurals.likes_count, likes, likes)
-        txtComments.text = comments.toString()
-        txtComments.contentDescription = resources.getQuantityString(R.plurals.comments_count, comments, comments)
-
-        val time = document.getTimestamp("timestamp", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
-            ?.toDate()?.time
-        val now = System.currentTimeMillis()
-        txtDate.text = when {
-            time == null -> ""
-            now - time < DateUtils.MINUTE_IN_MILLIS -> getString(R.string.just_now)
-            else -> DateUtils.getRelativeTimeSpanString(time, now, DateUtils.MINUTE_IN_MILLIS)
+        showCounts(template, document)
+        template.findViewById<View>(R.id.txtLikesAJS).setOnClickListener {
+            Likes.toggle(this, document.id)
+            showHeart(template)
+        }
+        template.setOnClickListener {
+            startActivity(Intent(this, PostDetails::class.java).putExtra(PostDetails.EXTRA_POST_ID, document.id))
         }
 
         val userId = document.getString("user_id").orEmpty()
@@ -234,6 +242,22 @@ class Display : AppCompatActivity() {
         }
 
         vlayout.addView(template)
+    }
+
+    private fun showCounts(card: View, document: DocumentSnapshot) {
+        card.tag = document
+        showHeart(card)
+        val txtComments = card.findViewById<TextView>(R.id.txtCommentsAJS)
+        val comments = document.getLong("comments_count")?.toInt() ?: 0
+        txtComments.text = comments.toString()
+        txtComments.contentDescription = resources.getQuantityString(R.plurals.comments_count, comments, comments)
+        card.findViewById<TextView>(R.id.txtDateAJS).text = timeAgo(document)
+    }
+
+    private fun showHeart(card: View) {
+        val post = card.tag as DocumentSnapshot
+        card.findViewById<TextView>(R.id.txtLikesAJS)
+            .showLike(post.id, post.id in liked, post.getLong("likes_count")?.toInt() ?: 0)
     }
 
     private companion object {

@@ -36,6 +36,11 @@
         <activity
             android:name=".Display"
             android:exported="false" />
+        <activity
+            android:name=".PostDetails"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

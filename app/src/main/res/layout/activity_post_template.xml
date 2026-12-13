@@ -5,6 +5,9 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="18dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="@drawable/bg_ripple_card"
     android:orientation="vertical">
 
     <LinearLayout
@@ -77,11 +80,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:minHeight="44dp"
         android:orientation="horizontal"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
-        android:paddingBottom="6dp">
+        android:paddingBottom="1dp">
 
         <TextView
             android:id="@+id/txtInitialsAJS"
@@ -108,20 +110,25 @@
         <TextView
             android:id="@+id/txtLikesAJS"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
             android:drawablePadding="6dp"
-            android:drawableStart="@drawable/ic_heart"
+            android:focusable="true"
             android:gravity="center_vertical"
+            android:minWidth="48dp"
             android:paddingStart="8dp"
+            android:paddingEnd="8dp"
             android:textColor="@color/tt_text_primary"
             android:textSize="14sp"
+            tools:drawableStart="@drawable/ic_heart"
             tools:text="12" />
 
         <TextView
             android:id="@+id/txtCommentsAJS"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="4dp"
             android:drawablePadding="6dp"
             android:drawableStart="@drawable/ic_comment"
             android:gravity="center_vertical"

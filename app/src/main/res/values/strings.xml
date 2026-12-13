@@ -140,4 +140,22 @@
     <string name="delete_replies_note">Its replies will be deleted too.</string>
     <string name="delete_story_title">Delete this story?</string>
     <string name="delete_story_note">Its comments and likes go too.</string>
+    <string name="your_profile">Your profile</string>
+    <string name="at_handle">\@%1$s</string>
+    <string name="cover_description">A paraw in a lagoon between green islands</string>
+    <string name="places_stamped">%1$d of %2$d places stamped</string>
+    <string name="island_total">of %1$d</string>
+    <string name="island_progress">%1$s: %2$d of %3$d stamped</string>
+    <string name="tab_my_pass">My pass</string>
+    <string name="tab_pass">Pass</string>
+    <string name="tab_stories">Stories</string>
+    <string name="boarding_pass">Boarding pass</string>
+    <string name="stamp_hint">Tap a stamp for its story</string>
+    <string name="stamp_description">%1$s stamp, %2$s. Show its stories</string>
+    <string name="where_next">Where next?</string>
+    <string name="post_new_place">Post a new place</string>
+    <string name="no_stamps">No stamps yet.</string>
+    <string name="stories_from">Stories from %1$s</string>
+    <string name="show_all">Show all</string>
+    <string name="no_stories">No stories yet.</string>
 </resources>

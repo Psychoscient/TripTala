@@ -103,6 +103,8 @@
             android:layout_marginStart="10dp"
             android:layout_weight="1"
             android:fontFamily="sans-serif-medium"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
             android:textColor="@color/tt_text_primary"
             android:textSize="14sp"
             tools:text="Anex Serrog" />

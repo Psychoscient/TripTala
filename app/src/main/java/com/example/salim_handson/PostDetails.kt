@@ -247,6 +247,9 @@ class PostDetails : AppCompatActivity() {
     private fun showAuthor(userId: String) {
         if (userId == authorId) return
         authorId = userId
+        listOf<View>(findViewById(R.id.authorLayoutAJS), findViewById(R.id.txtInitialsAJS)).forEach {
+            it.setOnClickListener { Profile.open(this, userId) }
+        }
         val txtUsername = findViewById<TextView>(R.id.txtUsernameAJS)
         val txtInitials = findViewById<TextView>(R.id.txtInitialsAJS)
         conn.collection("tbl_users").whereEqualTo("user_id", userId).get()

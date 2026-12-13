@@ -163,10 +163,13 @@
                         android:textStyle="bold" />
 
                     <LinearLayout
+                        android:id="@+id/authorLayoutAJS"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="10dp"
                         android:layout_weight="1"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
                         android:orientation="vertical">
 
                         <TextView

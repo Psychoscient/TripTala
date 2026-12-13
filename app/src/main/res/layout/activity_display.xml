@@ -64,11 +64,12 @@
 
                 <TextView
                     android:id="@+id/txtInitialsAJS"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="@drawable/bg_avatar"
+                    android:contentDescription="@string/your_profile"
+                    android:focusable="true"
                     android:gravity="center"
-                    android:importantForAccessibility="no"
                     android:textColor="@color/tt_text_primary"
                     android:textSize="12sp"
                     android:textStyle="bold" />

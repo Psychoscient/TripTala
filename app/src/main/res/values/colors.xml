@@ -22,6 +22,8 @@
     <color name="tt_surface_overlay">#D9FFFFFF</color>
     <color name="tt_ground">#EAF6F5</color>
     <color name="tt_quiet">#F3F8F8</color>
+    <color name="tt_track">#DDEDED</color>
+    <color name="tt_cover_sky">#BDE8F7</color>
     <color name="tt_avatar_rose">#FFD3D8</color>
     <color name="tt_avatar_aqua">#BFE9EC</color>
     <color name="tt_avatar_sky">#CDE4FA</color>

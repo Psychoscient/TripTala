@@ -14,14 +14,11 @@ import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.children
 import androidx.core.view.updateLayoutParams
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentChange
-import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.MetadataChanges
@@ -30,8 +27,7 @@ import kotlin.math.roundToInt
 
 class Display : AppCompatActivity() {
     private val conn = FirebaseFirestore.getInstance()
-    private val authors = mutableMapOf<String, String>()
-    private val liked = mutableSetOf<String>()
+    private val cards = PostCards(this)
     private var listener: ListenerRegistration? = null
     private var likesListener: ListenerRegistration? = null
     private var island: String? = null
@@ -96,6 +92,8 @@ class Display : AppCompatActivity() {
             txtLoggedInName.text = ""
         }
 
+        txtInitials.setOnClickListener { Profile.open(this, Session.CURRENT_USER_ID) }
+
         fun compose() = startActivity(Intent(this, MainActivity::class.java))
         findViewById<View>(R.id.cardComposeAJS).setOnClickListener { compose() }
         btnNewPost.setOnClickListener { compose() }
@@ -125,9 +123,10 @@ class Display : AppCompatActivity() {
                     Toast.makeText(this, "Failed: ${error?.message}", Toast.LENGTH_LONG).show()
                     return@addSnapshotListener
                 }
-                liked.clear()
-                likes.forEach { liked.add(it.getString("post_id").orEmpty()) }
-                findViewById<LinearLayout>(R.id.vlayoutAJS).children.forEach { showHeart(it) }
+                cards.showLikes(
+                    findViewById(R.id.vlayoutAJS),
+                    likes.map { it.getString("post_id").orEmpty() }.toSet()
+                )
             }
 
         listen()
@@ -180,11 +179,11 @@ class Display : AppCompatActivity() {
                 val sameCards = vlayout.childCount == documents.size() && fromCache == shownFromCache &&
                     changes.all { it.type == DocumentChange.Type.MODIFIED && it.oldIndex == it.newIndex }
                 if (sameCards) {
-                    changes.forEach { showCounts(vlayout.getChildAt(it.newIndex), it.document) }
+                    changes.forEach { cards.showCounts(vlayout.getChildAt(it.newIndex), it.document) }
                 } else {
                     shownFromCache = fromCache
                     vlayout.removeAllViews()
-                    documents.forEach { showPost(vlayout, it, places) }
+                    documents.forEach { cards.show(vlayout, it, places) }
                 }
                 txtFeedStatus.text = when {
                     fromCache -> getString(R.string.feed_offline)
@@ -194,69 +193,6 @@ class Display : AppCompatActivity() {
                 txtFeedStatus.visibility = if (documents.isEmpty) View.VISIBLE else View.GONE
                 btnLoadMore.visibility = if (documents.size() >= limit) View.VISIBLE else View.GONE
             }
-    }
-
-    private fun showPost(vlayout: LinearLayout, document: DocumentSnapshot, places: List<Destination>) {
-        val template = layoutInflater.inflate(R.layout.activity_post_template, vlayout, false)
-        val txtPlace = template.findViewById<TextView>(R.id.txtPlaceAJS)
-        val txtProvince = template.findViewById<TextView>(R.id.txtProvinceAJS)
-        val txtUsername = template.findViewById<TextView>(R.id.txtUsernameAJS)
-        val txtInitials = template.findViewById<TextView>(R.id.txtInitialsAJS)
-
-        val place = document.getString("destination").orEmpty()
-        val destination = places.find { it.place == place }
-        val ink = ContextCompat.getColor(this, destination?.ink ?: R.color.tt_text_primary)
-        txtPlace.text = place
-        txtPlace.setTextColor(ink)
-        txtProvince.text = destination?.let { getString(R.string.place_sub, it.province, it.island) }.orEmpty()
-        txtProvince.setTextColor(ink)
-
-        showCounts(template, document)
-        template.findViewById<View>(R.id.txtLikesAJS).setOnClickListener {
-            Likes.toggle(this, document.id)
-            showHeart(template)
-        }
-        template.setOnClickListener {
-            startActivity(Intent(this, PostDetails::class.java).putExtra(PostDetails.EXTRA_POST_ID, document.id))
-        }
-
-        val userId = document.getString("user_id").orEmpty()
-        fun showAuthor(name: String) {
-            txtUsername.text = name
-            txtInitials.showAvatar(name, userId)
-        }
-
-        val known = authors[userId]
-        if (known != null) {
-            showAuthor(known)
-        } else {
-            conn.collection("tbl_users").whereEqualTo("user_id", userId).get()
-                .addOnSuccessListener { found ->
-                    val name = found.documents.firstOrNull()?.getString("name")
-                        ?.takeIf { it.isNotBlank() }
-                    if (name != null) authors[userId] = name
-                    showAuthor(name ?: "User")
-                }
-        }
-
-        vlayout.addView(template)
-    }
-
-    private fun showCounts(card: View, document: DocumentSnapshot) {
-        card.tag = document
-        showHeart(card)
-        card.findViewById<TextView>(R.id.txtContentAJS).text = document.getString("content").orEmpty()
-        val txtComments = card.findViewById<TextView>(R.id.txtCommentsAJS)
-        val comments = document.getLong("comments_count")?.toInt() ?: 0
-        txtComments.text = comments.toString()
-        txtComments.contentDescription = resources.getQuantityString(R.plurals.comments_count, comments, comments)
-        card.findViewById<TextView>(R.id.txtDateAJS).text = dateLine(document)
-    }
-
-    private fun showHeart(card: View) {
-        val post = card.tag as DocumentSnapshot
-        card.findViewById<TextView>(R.id.txtLikesAJS)
-            .showLike(post.id, post.id in liked, post.getLong("likes_count")?.toInt() ?: 0)
     }
 
     private companion object {

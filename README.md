@@ -1,0 +1,55 @@
+# TripTala
+
+A travel-story sharing app for Android, centered on destinations in the Philippines. Travelers share trip stories, and each place they post about becomes a stamp on their pass.
+
+TripTala is a course project and is still being built, screen by screen.
+
+## Status
+
+| Feature | State |
+|---|---|
+| Sign in with email or username | Built |
+| Sign in with Google | Built |
+| Create account, with live username and password checks | Built |
+| Pick a username on first sign-in | Built |
+| Home feed | Shows the signed-in name only |
+| Create a post with a photo | Planned |
+| Post details, comments, replies and likes | Planned |
+| Traveler profile, inbox and settings | Planned |
+
+## Built with
+
+- Kotlin with XML layouts
+- Material Components
+- Firebase Authentication and Cloud Firestore (Cloud Storage for photos later)
+- Credential Manager for Google sign-in
+- Minimum SDK 24 (Android 7.0), target SDK 37
+
+## Getting started
+
+You need Android Studio and your own Firebase project.
+
+1. Clone the repository and open it in Android Studio.
+2. In the Firebase console, add an Android app with the package name `com.example.salim_handson`.
+3. Download `google-services.json` and put it in `app/`. It is not included in this repository.
+4. Under Authentication, enable the Email/Password and Google providers.
+5. Add your debug SHA-1 and SHA-256 fingerprints to the Android app, then download `google-services.json` again. Google sign-in needs this.
+6. Create a Cloud Firestore database and paste `firebase/firestore.rules` into its Rules tab.
+7. Run the app on an emulator or a device.
+
+## Project layout
+
+| Path | Contents |
+|---|---|
+| `app/src/main/java/com/example/salim_handson/` | Screens and helpers |
+| `app/src/main/res/` | Layouts, drawables, fonts and strings |
+| `firebase/` | Firestore and Storage security rules |
+| `design/` | Product notes, design direction and screen exports |
+
+## Design
+
+The look is called The Stamped Pass: a boarding pass at a Philippine beach, with a separate ink color for places in Luzon, Visayas and Mindanao.
+
+## Naming
+
+View IDs are a short component prefix, a name and the developer's initials, for example `btnLoginAJS`.

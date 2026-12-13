@@ -1,5 +1,6 @@
 package com.example.salim_handson
 
+import android.content.res.ColorStateList
 import android.widget.EditText
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -22,9 +23,18 @@ object Usernames {
     }
 }
 
-fun TextView.showStatus(message: String, color: Int) {
+fun TextView.showStatus(message: String, color: Int, icon: Int = statusIcon(color)) {
     text = message
-    setTextColor(ContextCompat.getColor(context, color))
+    val tint = ContextCompat.getColor(context, color)
+    setTextColor(tint)
+    compoundDrawableTintList = ColorStateList.valueOf(tint)
+    setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0)
+}
+
+private fun statusIcon(color: Int) = when (color) {
+    R.color.tt_success -> R.drawable.ic_check
+    R.color.tt_hibiscus_dark -> R.drawable.ic_cross
+    else -> 0
 }
 
 fun TextView.showIfTaken(name: String, onTaken: () -> Unit) {

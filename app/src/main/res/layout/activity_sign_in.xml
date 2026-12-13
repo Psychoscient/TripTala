@@ -26,6 +26,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipChildren="false"
             android:defaultFocusHighlightEnabled="false"
             android:focusableInTouchMode="true"
             android:orientation="vertical"
@@ -124,18 +125,17 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="-44dp"
+                android:clipChildren="false"
                 android:clipToPadding="false"
                 android:orientation="vertical"
                 android:paddingStart="24dp"
                 android:paddingEnd="24dp"
                 android:paddingBottom="16dp">
 
-                <LinearLayout
+                <com.example.salim_handson.PassLayout
                     android:id="@+id/cardSignInAJS"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_pass"
-                    android:elevation="6dp"
                     android:orientation="vertical">
 
                     <LinearLayout
@@ -157,13 +157,12 @@
                             android:textSize="22sp" />
 
                         <TextView
+                            style="@style/TripTala.Label"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
                             android:labelFor="@id/edtEmailAJS"
-                            android:text="@string/email_or_username"
-                            android:textColor="@color/tt_text_secondary"
-                            android:textSize="12sp" />
+                            android:text="@string/email_or_username" />
 
                         <EditText
                             android:id="@+id/edtEmailAJS"
@@ -181,31 +180,46 @@
                             android:textSize="16sp" />
 
                         <TextView
+                            style="@style/TripTala.Label"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
                             android:labelFor="@id/edtPasswordAJS"
-                            android:text="@string/password"
-                            android:textColor="@color/tt_text_secondary"
-                            android:textSize="12sp" />
+                            android:text="@string/password" />
 
-                        <EditText
-                            android:id="@+id/edtPasswordAJS"
+                        <FrameLayout
                             android:layout_width="match_parent"
-                            android:layout_height="56dp"
-                            android:layout_marginTop="6dp"
-                            android:autofillHints="password"
-                            android:background="@drawable/bg_field"
-                            android:hint="@string/sign_in_password_hint"
-                            android:inputType="textPassword"
-                            android:paddingStart="16dp"
-                            android:paddingEnd="16dp"
-                            android:textColor="@color/tt_text_primary"
-                            android:textColorHint="@color/tt_text_secondary"
-                            android:textSize="16sp" />
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp">
+
+                            <EditText
+                                android:id="@+id/edtPasswordAJS"
+                                android:layout_width="match_parent"
+                                android:layout_height="56dp"
+                                android:autofillHints="password"
+                                android:background="@drawable/bg_field"
+                                android:hint="@string/sign_in_password_hint"
+                                android:inputType="textPassword"
+                                android:paddingStart="16dp"
+                                android:paddingEnd="56dp"
+                                android:textColor="@color/tt_text_primary"
+                                android:textColorHint="@color/tt_text_secondary"
+                                android:textSize="16sp" />
+
+                            <ImageButton
+                                android:id="@+id/btnShowPasswordAJS"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:layout_gravity="end|center_vertical"
+                                android:layout_marginEnd="4dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:contentDescription="@string/show_password"
+                                android:src="@drawable/ic_eye" />
+                        </FrameLayout>
                     </LinearLayout>
 
                     <View
+                        android:id="@+id/viewTearAJS"
                         android:layout_width="match_parent"
                         android:layout_height="22dp"
                         android:background="@drawable/bg_tear"
@@ -244,7 +258,7 @@
                             android:textSize="15sp"
                             app:strokeColor="@color/tt_outline" />
                     </LinearLayout>
-                </LinearLayout>
+                </com.example.salim_handson.PassLayout>
 
                 <LinearLayout
                     android:id="@+id/signUpLayoutAJS"

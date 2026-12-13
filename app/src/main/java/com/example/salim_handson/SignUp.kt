@@ -2,13 +2,17 @@ package com.example.salim_handson
 
 import android.graphics.Color
 import android.os.Bundle
+import android.util.Patterns
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import android.widget.ViewFlipper
 import androidx.activity.SystemBarStyle
+import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -16,6 +20,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.firestore.FirebaseFirestore
 
 class SignUp : AppCompatActivity() {
@@ -32,54 +37,118 @@ class SignUp : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, maxOf(systemBars.bottom, ime.bottom))
             insets
         }
-        findViewById<ImageButton>(R.id.btnBackAJS).setOnClickListener { finish() }
-        findViewById<View>(R.id.cardSignUpAJS).clipToOutline = true
 
         val auth = FirebaseAuth.getInstance()
         val conn = FirebaseFirestore.getInstance()
-        val edtFullName = findViewById<EditText>(R.id.edtFullNameAJS)
+        val btnBack = findViewById<ImageButton>(R.id.btnBackAJS)
+        val txtStep = findViewById<TextView>(R.id.txtStepAJS)
+        val bars = listOf<View>(
+            findViewById(R.id.barStepOneAJS),
+            findViewById(R.id.barStepTwoAJS),
+            findViewById(R.id.barStepThreeAJS)
+        )
+        val imgBand = findViewById<ImageView>(R.id.imgBandAJS)
+        val flipSteps = findViewById<ViewFlipper>(R.id.flipStepsAJS)
+        val signInLayout = findViewById<View>(R.id.signInLayoutAJS)
+        val txtPassName = findViewById<TextView>(R.id.txtPassNameAJS)
+        val txtInitials = findViewById<TextView>(R.id.txtInitialsAJS)
+        val edtUsername = findViewById<EditText>(R.id.edtUsernameAJS)
+        val edtDisplayName = findViewById<EditText>(R.id.edtDisplayNameAJS)
         val edtEmail = findViewById<EditText>(R.id.edtEmailAJS)
         val edtContact = findViewById<EditText>(R.id.edtContactAJS)
         val edtPassword = findViewById<EditText>(R.id.edtPasswordAJS)
         val edtConfirmPassword = findViewById<EditText>(R.id.edtConfirmPasswordAJS)
-        val btnSignUp = findViewById<Button>(R.id.btnSignUpAJS)
-        val txtPassName = findViewById<TextView>(R.id.txtPassNameAJS)
-        val txtInitials = findViewById<TextView>(R.id.txtInitialsAJS)
-        val edtUsername = findViewById<EditText>(R.id.edtUsernameAJS)
-
         val txtUsernameStatus = findViewById<TextView>(R.id.txtUsernameStatusAJS)
-        val txtPasswordStatus = findViewById<TextView>(R.id.txtPasswordStatusAJS)
+        val txtEmailStatus = findViewById<TextView>(R.id.txtEmailStatusAJS)
+        val txtContactStatus = findViewById<TextView>(R.id.txtContactStatusAJS)
+        val txtRuleLength = findViewById<TextView>(R.id.txtRuleLengthAJS)
+        val txtRuleNumber = findViewById<TextView>(R.id.txtRuleNumberAJS)
+        val txtRuleSpecial = findViewById<TextView>(R.id.txtRuleSpecialAJS)
         val txtConfirmStatus = findViewById<TextView>(R.id.txtConfirmStatusAJS)
+        val btnNextAccount = findViewById<Button>(R.id.btnNextAccountAJS)
+        val btnNextContact = findViewById<Button>(R.id.btnNextContactAJS)
+        val btnSignUp = findViewById<Button>(R.id.btnSignUpAJS)
+
+        findViewById<ImageButton>(R.id.btnShowPasswordAJS).togglePassword(edtPassword)
+        findViewById<ImageButton>(R.id.btnShowConfirmAJS)
+            .togglePassword(edtConfirmPassword, R.string.show_confirm, R.string.hide_confirm)
+
+        val firstFields = listOf(edtUsername, edtEmail, edtPassword)
         var usernameFree = false
+        var takenEmail: String? = null
+        var contactTried = false
+        var passwordTried = false
 
-        edtUsername.watchUsername(txtUsernameStatus) { usernameFree = it }
+        fun showStep(step: Int) {
+            flipSteps.displayedChild = step
+            txtStep.text = getString(R.string.step_format, step + 1, bars.size)
+            bars.forEachIndexed { index, bar -> bar.isActivated = index <= step }
+            imgBand.isVisible = step == 0
+            signInLayout.isVisible = step == 0
+            btnBack.contentDescription = getString(if (step == 0) R.string.back else R.string.back_step)
+        }
 
-        fun checkPasswords() {
-            val password = edtPassword.text.toString()
-            val confirm = edtConfirmPassword.text.toString()
-            val missing = missingFromPassword(password)
-            when {
-                password.isEmpty() -> txtPasswordStatus.showStatus(
-                    getString(R.string.password_rules), R.color.tt_text_secondary
-                )
-                missing.isNotEmpty() -> txtPasswordStatus.showStatus(
-                    getString(R.string.password_missing, missing.joinToString(", ")), R.color.tt_hibiscus_dark
-                )
-                else -> txtPasswordStatus.showStatus(getString(R.string.password_good), R.color.tt_success)
-            }
-            txtConfirmStatus.isVisible = confirm.isNotEmpty()
-            if (confirm == password) {
-                txtConfirmStatus.showStatus(getString(R.string.passwords_match), R.color.tt_success)
-            } else {
-                txtConfirmStatus.showStatus(getString(R.string.passwords_differ), R.color.tt_hibiscus_dark)
+        fun goTo(step: Int) {
+            showStep(step)
+            firstFields[step].requestFocus()
+        }
+
+        fun mobileDigits() = edtContact.text.toString().filter { it.isDigit() }
+
+        fun checkContact(): EditText? {
+            val email = edtEmail.text.toString().trim()
+            val taken = email.equals(takenEmail, ignoreCase = true)
+            val emailOk = Patterns.EMAIL_ADDRESS.matcher(email).matches() && !taken
+            val mobile = mobileDigits()
+            val mobileOk = mobile.length == 10 && mobile.startsWith("9")
+            txtEmailStatus.isVisible = taken || (contactTried && !emailOk)
+            txtEmailStatus.showStatus(
+                getString(if (taken) R.string.email_taken else R.string.email_invalid),
+                R.color.tt_hibiscus_dark
+            )
+            txtContactStatus.isVisible = contactTried && !mobileOk
+            txtContactStatus.showStatus(getString(R.string.mobile_invalid), R.color.tt_hibiscus_dark)
+            return when {
+                !emailOk -> edtEmail
+                !mobileOk -> edtContact
+                else -> null
             }
         }
 
-        edtPassword.doAfterTextChanged { checkPasswords() }
-        edtConfirmPassword.doAfterTextChanged { checkPasswords() }
+        fun checkPasswords(): Boolean {
+            val password = edtPassword.text.toString()
+            val confirm = edtConfirmPassword.text.toString()
+            val rules = listOf(
+                Triple(txtRuleLength, R.string.rule_length, password.length >= 8),
+                Triple(txtRuleNumber, R.string.rule_number, password.any { it.isDigit() }),
+                Triple(
+                    txtRuleSpecial,
+                    R.string.rule_special,
+                    password.any { !it.isLetterOrDigit() && !it.isWhitespace() })
+            )
+            rules.forEach { (view, label, met) ->
+                val rule = getString(label)
+                when {
+                    met -> view.showStatus(rule, R.color.tt_success)
+                    passwordTried -> view.showStatus(rule, R.color.tt_hibiscus_dark)
+                    else -> view.showStatus(rule, R.color.tt_text_secondary, R.drawable.ic_dot)
+                }
+                view.contentDescription = getString(if (met) R.string.rule_met else R.string.rule_unmet, rule)
+            }
+            val match = confirm.isNotEmpty() && confirm == password
+            txtConfirmStatus.isVisible = confirm.isNotEmpty() || passwordTried
+            when {
+                confirm.isEmpty() -> txtConfirmStatus.showStatus(
+                    getString(R.string.password_retype), R.color.tt_hibiscus_dark
+                )
+                match -> txtConfirmStatus.showStatus(getString(R.string.passwords_match), R.color.tt_success)
+                else -> txtConfirmStatus.showStatus(getString(R.string.passwords_differ), R.color.tt_hibiscus_dark)
+            }
+            return match && rules.all { it.third }
+        }
 
-        edtFullName.doAfterTextChanged { text ->
-            val name = text.toString().trim()
+        fun showPass() {
+            val name = edtDisplayName.text.toString().trim().ifEmpty { edtUsername.text.toString() }
             val words = name.split(Regex("\\s+")).filter { it.isNotEmpty() }
             txtPassName.text = name.ifEmpty { getString(R.string.pass_name_empty) }
             txtInitials.text = when (words.size) {
@@ -89,28 +158,53 @@ class SignUp : AppCompatActivity() {
             }
         }
 
-        btnSignUp.setOnClickListener {
-            val fullname = edtFullName.text.toString().trim()
-            val email = edtEmail.text.toString().trim()
-            val contact = edtContact.text.toString().trim()
-            val password = edtPassword.text.toString()
-            if (fullname.isEmpty() || email.isEmpty() || contact.isEmpty() || password.isEmpty()) {
-                Toast.makeText(this, "Fill in all fields", Toast.LENGTH_SHORT).show()
+        edtUsername.watchUsername(txtUsernameStatus) { usernameFree = it }
+        edtUsername.doAfterTextChanged { showPass() }
+        edtDisplayName.doAfterTextChanged { showPass() }
+        edtContact.groupMobileDigits()
+        edtEmail.doAfterTextChanged { checkContact() }
+        edtContact.doAfterTextChanged { checkContact() }
+        edtPassword.doAfterTextChanged { checkPasswords() }
+        edtConfirmPassword.doAfterTextChanged { checkPasswords() }
+        checkPasswords()
+        showStep(savedInstanceState?.getInt(STATE_STEP) ?: 0)
+
+        btnNextAccount.setOnClickListener {
+            if (usernameFree) {
+                goTo(1)
                 return@setOnClickListener
             }
+            if (edtUsername.text.isEmpty()) {
+                txtUsernameStatus.showStatus(getString(R.string.username_needed), R.color.tt_hibiscus_dark)
+            }
+            edtUsername.requestFocus()
+        }
+
+        btnNextContact.setOnClickListener {
+            contactTried = true
+            val wrong = checkContact()
+            if (wrong == null) goTo(2) else wrong.requestFocus()
+        }
+
+        btnSignUp.setOnClickListener {
+            passwordTried = true
+            if (!checkPasswords()) return@setOnClickListener
             val username = edtUsername.text.toString()
             if (!Usernames.isValid(username) || !usernameFree) {
-                Toast.makeText(this, "Choose an available username", Toast.LENGTH_SHORT).show()
+                goTo(0)
                 return@setOnClickListener
             }
-            if (missingFromPassword(password).isNotEmpty()) {
-                Toast.makeText(this, getString(R.string.password_rules), Toast.LENGTH_SHORT).show()
+            contactTried = true
+            val wrong = checkContact()
+            if (wrong != null) {
+                showStep(1)
+                wrong.requestFocus()
                 return@setOnClickListener
             }
-            if (password != edtConfirmPassword.text.toString()) {
-                Toast.makeText(this, "Passwords do not match", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
+            val displayName = edtDisplayName.text.toString().trim().ifEmpty { username }
+            val email = edtEmail.text.toString().trim()
+            val contact = "+63" + mobileDigits()
+            val password = edtPassword.text.toString()
             btnSignUp.isEnabled = false
             auth.createUserWithEmailAndPassword(email, password)
                 .addOnSuccessListener { result ->
@@ -120,7 +214,7 @@ class SignUp : AppCompatActivity() {
                     batch.set(
                         conn.collection("tbl_users").document(user.uid), mapOf(
                             "user_id" to user.uid,
-                            "name" to fullname,
+                            "name" to displayName,
                             "username" to username,
                             "profile_picture" to "",
                             "cover_photo" to "",
@@ -143,25 +237,66 @@ class SignUp : AppCompatActivity() {
                         user.delete().addOnCompleteListener { deleted ->
                             if (!deleted.isSuccessful) auth.signOut()
                             btnSignUp.isEnabled = true
-                            txtUsernameStatus.showIfTaken(username) { usernameFree = false }
+                            txtUsernameStatus.showIfTaken(username) {
+                                usernameFree = false
+                                goTo(0)
+                            }
                         }
                         Toast.makeText(this, "Failed: ${e.message}", Toast.LENGTH_LONG).show()
                     }
                 }
                 .addOnFailureListener { e ->
                     btnSignUp.isEnabled = true
-                    Toast.makeText(this, "Failed: ${e.message}", Toast.LENGTH_LONG).show()
+                    if (e is FirebaseAuthUserCollisionException) {
+                        takenEmail = email
+                        goTo(1)
+                        checkContact()
+                    } else {
+                        Toast.makeText(this, "Failed: ${e.message}", Toast.LENGTH_LONG).show()
+                    }
                 }
         }
 
-        findViewById<View>(R.id.signInLayoutAJS).setOnClickListener { finish() }
+        onBackPressedDispatcher.addCallback(this) {
+            if (flipSteps.displayedChild == 0) finish() else goTo(flipSteps.displayedChild - 1)
+        }
+        btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        signInLayout.setOnClickListener { finish() }
     }
 
-    private fun missingFromPassword(password: String) = listOfNotNull(
-        getString(R.string.need_length).takeIf { password.length < 8 },
-        getString(R.string.need_number).takeIf { password.none { it.isDigit() } },
-        getString(R.string.need_special).takeIf {
-            password.none { !it.isLetterOrDigit() && !it.isWhitespace() }
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_STEP, findViewById<ViewFlipper>(R.id.flipStepsAJS).displayedChild)
+    }
+
+    private fun EditText.groupMobileDigits() {
+        doAfterTextChanged { text ->
+            if (text == null) return@doAfterTextChanged
+            val typed = text.toString()
+            val all = typed.filter { it.isDigit() }
+            var skipped = 0
+            while (all.startsWith("63", skipped) || all.startsWith("0", skipped)) {
+                skipped += if (all[skipped] == '0') 1 else 2
+            }
+            val digits = all.drop(skipped).take(10)
+            val grouped = listOf(digits.take(3), digits.drop(3).take(3), digits.drop(6))
+                .filter { it.isNotEmpty() }
+                .joinToString(" ")
+            if (grouped == typed) return@doAfterTextChanged
+            val before = (typed.take(selectionStart.coerceAtLeast(0)).count { it.isDigit() } - skipped)
+                .coerceIn(0, digits.length)
+            text.replace(0, text.length, grouped)
+            var cursor = 0
+            var passed = 0
+            while (passed < before) {
+                if (grouped[cursor].isDigit()) passed++
+                cursor++
+            }
+            setSelection(cursor.coerceAtMost(length()))
         }
-    )
+    }
+
+    companion object {
+        private const val STATE_STEP = "step"
+    }
 }

@@ -19,6 +19,7 @@ import android.view.animation.PathInterpolator
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.SystemBarStyle
@@ -72,6 +73,7 @@ class SignIn : AppCompatActivity() {
         val edtPassword = findViewById<EditText>(R.id.edtPasswordAJS)
         val btnLogin = findViewById<Button>(R.id.btnLoginAJS)
         val btnGoogle = findViewById<Button>(R.id.btnGoogleAJS)
+        findViewById<ImageButton>(R.id.btnShowPasswordAJS).togglePassword(edtPassword)
 
         btnLogin.setOnClickListener {
             val login = edtEmail.text.toString().trim().removePrefix("@")

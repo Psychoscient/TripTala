@@ -1,0 +1,103 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function changedOnly(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+    function likePath(postId) {
+      return /databases/$(database)/documents/tbl_likes/$(postId + '_' + request.auth.uid);
+    }
+    function userPath() {
+      return /databases/$(database)/documents/tbl_users/$(request.auth.uid);
+    }
+    function usernamePath(username) {
+      return /databases/$(database)/documents/tbl_usernames/$(username);
+    }
+    function commentPath(commentId) {
+      return /databases/$(database)/documents/tbl_comments/$(commentId);
+    }
+    function ownsNewUsername() {
+      return !('username' in request.resource.data)
+        || getAfter(usernamePath(request.resource.data.username)).data.user_id == request.auth.uid;
+    }
+    function releasesOldUsername() {
+      return !('username' in resource.data)
+        || ('username' in request.resource.data
+          && (request.resource.data.username == resource.data.username
+            || !existsAfter(usernamePath(resource.data.username))));
+    }
+
+    match /tbl_users/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.user_id == uid
+        && ownsNewUsername();
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.user_id == resource.data.user_id
+        && request.resource.data.travel_history.hasAll(resource.data.travel_history)
+        && ownsNewUsername()
+        && releasesOldUsername();
+    }
+
+    match /tbl_usernames/{username} {
+      allow get: if true;
+      allow create: if signedIn()
+        && username.matches('^[a-z0-9][a-z0-9_.]{1,18}[a-z0-9_]$')
+        && request.resource.data.keys().hasOnly(['user_id', 'email'])
+        && request.resource.data.user_id == request.auth.uid
+        && (request.resource.data.email == ''
+          || request.resource.data.email == request.auth.token.email)
+        && getAfter(userPath()).data.username == username;
+      allow delete: if signedIn()
+        && resource.data.user_id == request.auth.uid
+        && getAfter(userPath()).data.username != username;
+    }
+
+    match /tbl_posts/{postId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.post_id == postId
+        && request.resource.data.user_id == request.auth.uid
+        && request.resource.data.likes_count == 0
+        && request.resource.data.comments_count == 0;
+      allow update: if signedIn() && (
+        (changedOnly(['likes_count'])
+          && request.resource.data.likes_count == resource.data.likes_count + 1
+          && !exists(likePath(postId))
+          && existsAfter(likePath(postId)))
+        || (changedOnly(['likes_count'])
+          && request.resource.data.likes_count == resource.data.likes_count - 1
+          && exists(likePath(postId))
+          && !existsAfter(likePath(postId)))
+        || (changedOnly(['comments_count'])
+          && request.resource.data.comments_count == resource.data.comments_count + 1)
+      );
+    }
+
+    match /tbl_comments/{commentId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.comment_id == commentId
+        && request.resource.data.user_id == request.auth.uid
+        && exists(/databases/$(database)/documents/tbl_posts/$(request.resource.data.post_id))
+        && (request.resource.data.parent_id == ''
+          || (get(commentPath(request.resource.data.parent_id)).data.post_id == request.resource.data.post_id
+            && get(commentPath(request.resource.data.parent_id)).data.parent_id == ''));
+    }
+
+    match /tbl_likes/{likeId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.user_id == request.auth.uid
+        && likeId == request.resource.data.post_id + '_' + request.auth.uid
+        && request.resource.data.like_id == likeId;
+      allow delete: if signedIn()
+        && resource.data.user_id == request.auth.uid;
+    }
+  }
+}

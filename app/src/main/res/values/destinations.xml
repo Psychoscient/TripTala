@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="destinations" translatable="false">
+        <item>Baguio|Benguet|Luzon</item>
+        <item>Banaue|Ifugao|Luzon</item>
+        <item>Batanes|Batanes|Luzon</item>
+        <item>Bicol|Bicol Region|Luzon</item>
+        <item>Caramoan|Camarines Sur|Luzon</item>
+        <item>Coron|Palawan|Luzon</item>
+        <item>Donsol|Sorsogon|Luzon</item>
+        <item>El Nido|Palawan|Luzon</item>
+        <item>La Union|La Union|Luzon</item>
+        <item>Mount Pulag|Benguet|Luzon</item>
+        <item>Pagudpud|Ilocos Norte|Luzon</item>
+        <item>Palawan|Palawan|Luzon</item>
+        <item>Puerto Galera|Oriental Mindoro|Luzon</item>
+        <item>Puerto Princesa|Palawan|Luzon</item>
+        <item>Sagada|Mountain Province|Luzon</item>
+        <item>Tagaytay|Cavite|Luzon</item>
+        <item>Vigan|Ilocos Sur|Luzon</item>
+        <item>Bantayan|Cebu|Visayas</item>
+        <item>Bohol|Bohol|Visayas</item>
+        <item>Boracay|Aklan|Visayas</item>
+        <item>Cebu|Cebu|Visayas</item>
+        <item>Dumaguete|Negros Oriental|Visayas</item>
+        <item>Guimaras|Guimaras|Visayas</item>
+        <item>Iloilo|Iloilo|Visayas</item>
+        <item>Kalanggaman|Leyte|Visayas</item>
+        <item>Moalboal|Cebu|Visayas</item>
+        <item>Siquijor|Siquijor|Visayas</item>
+        <item>Cagayan de Oro|Misamis Oriental|Mindanao</item>
+        <item>Camiguin|Camiguin|Mindanao</item>
+        <item>Dahican|Davao Oriental|Mindanao</item>
+        <item>Davao|Davao del Sur|Mindanao</item>
+        <item>Lake Sebu|South Cotabato|Mindanao</item>
+        <item>Samal|Davao del Norte|Mindanao</item>
+        <item>Siargao|Surigao del Norte|Mindanao</item>
+        <item>Zamboanga|Zamboanga del Sur|Mindanao</item>
+    </string-array>
+</resources>

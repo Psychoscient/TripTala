@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TripTala Post Details</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+*{box-sizing:border-box}
+::selection{background:#DCE5EE;color:#0F2A44}
+:focus-visible{outline:2px solid #0F2A44;outline-offset:2px;border-radius:8px}
+a{color:#0F2A44}a:hover{color:#0F2A44}
+.scroll{scrollbar-width:thin;scrollbar-color:#C3CCD5 transparent}
+.place{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:0.01em;line-height:0.9}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.float{width:48px;height:48px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.float span{width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;color:#0F2A44;box-shadow:0 1px 3px rgba(15,42,68,.2);transition:background .2s}
+.float:hover span{background:#FFFFFF}
+.bar-back{width:48px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;color:#0F2A44}
+.bar-back:hover{background:#EEF2F5}
+.act{min-width:48px;height:48px;padding:0 12px;border:0;background:transparent;border-radius:24px;display:inline-flex;align-items:center;gap:8px;font:500 14px 'Roboto',sans-serif;color:#0F2A44;cursor:pointer;transition:background .2s cubic-bezier(.2,0,0,1)}
+.act:hover{background:#EEF2F5}
+.act svg{transition:transform .3s cubic-bezier(.2,0,0,1)}
+.act[aria-pressed="true"] svg{transform:scale(1.12)}
+.passlink{height:36px;padding:0 14px;border-radius:18px;border:1px solid #8796A5;display:inline-flex;align-items:center;font:500 13px 'Roboto',sans-serif;text-decoration:none;color:#0F2A44}
+.passlink:hover{background:#EEF2F5}
+.field{flex-grow:1;min-width:0;height:48px;border-radius:24px;border:1px solid #8796A5;background:#FFFFFF;padding:0 18px;font:400 15px 'Roboto',sans-serif;color:#0F2A44;outline:none;caret-color:#0F2A44}
+.field:focus{border:2px solid #0F2A44;padding:0 17px}
+.field::placeholder{color:#5B6B7A;opacity:1}
+.send{height:48px;padding:0 18px;border-radius:24px;border:0;background:#0F2A44;color:#FFFFFF;font:500 15px 'Roboto',sans-serif;display:inline-flex;align-items:center;gap:8px;cursor:pointer;transition:background .2s}
+.send:hover{background:#1C3D5F}
+.send:disabled{background:#E3E8EC;color:#5B6B7A;cursor:not-allowed}
+.topbar{transition:opacity .2s ease-out}
+</style>
+
+
+<style>*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}</style>
+</head>
+<body>
+
+
+<div style="position: relative; width: 390px; height: 844px; display: flex; flex-direction: column; background: #FFFFFF; font-family: 'Roboto', system-ui, sans-serif; color: #0F2A44; overflow: hidden">
+
+  <main class="scroll" style="flex-grow: 1; overflow-y: auto">
+    <section aria-label="Banaue, Ifugao" style="position: relative; height: 360px; overflow: hidden; color: #FFFFFF">
+      <svg viewBox="0 0 318 290" width="390" height="360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Trip photo: sunrise over rice terraces" style="display: block">
+        <rect width="318" height="290" fill="#FCE3D3"></rect>
+        <circle cx="236" cy="96" r="24" fill="#F4A261"></circle>
+        <path d="M0 132 L58 92 L112 118 L186 74 L254 114 L318 88 V290 H0Z" fill="#8FA89A"></path>
+        <path d="M0 160 Q80 138 160 158 T318 150 V290 H0Z" fill="#4E7E4A"></path>
+        <path d="M0 182 Q80 160 160 180 T318 172" fill="none" stroke="#A9C98C" stroke-width="2"></path>
+        <path d="M0 204 Q80 182 160 202 T318 194" fill="none" stroke="#A9C98C" stroke-width="2"></path>
+        <path d="M0 226 Q80 204 160 224 T318 216" fill="none" stroke="#A9C98C" stroke-width="2"></path>
+        <path d="M0 248 Q80 226 160 246 T318 238" fill="none" stroke="#A9C98C" stroke-width="2"></path>
+      </svg>
+      <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,42,68,.28) 0%, rgba(15,42,68,0) 24%, rgba(15,42,68,0) 48%, rgba(15,42,68,.75) 100%)"></div>
+      <div style="position: absolute; left: 20px; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 10px">
+        <span style="align-self: flex-start; height: 28px; padding: 0 12px 0 10px; border-radius: 14px; background: rgba(255,255,255,.95); display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: #0F2A44"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #2B6A3C"></span>Luzon</span>
+        <h1 class="place" style="margin: 0; font-size: 72px">Banaue</h1>
+        <span style="font-size: 15px; line-height: 20px; color: rgba(255,255,255,.92)">Ifugao · 2 hours ago</span>
+      </div>
+    </section>
+
+    <article style="padding: 20px 20px 0">
+      <p style="margin: 0; font-size: 18px; line-height: 28px">We caught the sunrise above the rice terraces in Banaue.</p>
+
+      <div style="display: flex; align-items: center; gap: 12px; margin-top: 20px">
+        <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 20px; background: #DCE5EE; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; flex-shrink: 0">AS</span>
+        <div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0">
+          <span style="font-size: 15px; font-weight: 500; line-height: 20px">Anex Serrog</span>
+          <span class="num" style="font-size: 13px; line-height: 18px; color: #5B6B7A">5 stamps on their pass</span>
+        </div>
+        <a class="passlink" href="Profile.dc.html">View pass</a>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 4px; margin: 12px 0 0 -12px">
+        <button class="act num" type="button" aria-pressed="false" aria-label="Like, 12 likes">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F2A44" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>12 likes
+        </button>
+        <span class="act num" style="cursor: default">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 15a2 2 0 0 1-2 2H8l-4 3V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"></path></svg>2 comments
+        </span>
+      </div>
+    </article>
+
+    <section aria-labelledby="comments-h" style="padding: 8px 20px 24px; border-top: 8px solid #EEF1F4; margin-top: 12px">
+      <h2 id="comments-h" style="margin: 16px 0 4px; font-size: 18px; font-weight: 500; line-height: 24px">Comments</h2>
+      
+        <div style="display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid #E3E8EC">
+          <span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 16px; background: #DCE5EE; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0">MR</span>
+          <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+            <div style="display: flex; align-items: baseline; gap: 8px">
+              <span style="font-size: 14px; font-weight: 500; line-height: 20px">Mia Reyes</span>
+              <span class="num" style="font-size: 12px; line-height: 16px; color: #5B6B7A">1 hour ago</span>
+            </div>
+            <p style="margin: 0; font-size: 15px; line-height: 22px">What time did you start the hike?</p>
+          </div>
+        </div>
+      
+        <div style="display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid #E3E8EC">
+          <span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 16px; background: #DCE5EE; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0">LC</span>
+          <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+            <div style="display: flex; align-items: baseline; gap: 8px">
+              <span style="font-size: 14px; font-weight: 500; line-height: 20px">Luis Cruz</span>
+              <span class="num" style="font-size: 12px; line-height: 16px; color: #5B6B7A">35 minutes ago</span>
+            </div>
+            <p style="margin: 0; font-size: 15px; line-height: 22px">Adding this to my next trip.</p>
+          </div>
+        </div>
+      
+    </section>
+  </main>
+
+  
+    <a class="float" href="Main.dc.html" aria-label="Back to feed" style="position: absolute; left: 8px; top: 32px"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg></span></a>
+  
+  
+
+  <form aria-label="Write a comment" style="flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 12px 16px 16px; background: #FFFFFF; border-top: 1px solid #E3E8EC; margin: 0">
+    <label class="sr" for="comment">Comment</label>
+    <input id="comment" class="field" type="text" placeholder="Write a comment…" autocomplete="off" value="">
+    <button class="send" type="submit" disabled>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"></path></svg>
+      Send
+    </button>
+  </form>
+</div>
+
+</body>
+</html>

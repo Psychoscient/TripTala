@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="tt_navy">#0F2A44</color>
+    <color name="tt_navy_tint">#DCE5EE</color>
+    <color name="tt_hibiscus">#B23A48</color>
+    <color name="tt_hibiscus_dark">#95303C</color>
+    <color name="tt_hibiscus_tint">#F8DCDF</color>
+    <color name="tt_logo_red">#D93B55</color>
+    <color name="tt_lagoon">#0E7C86</color>
+    <color name="tt_deep_sea">#0B4F5C</color>
+    <color name="tt_success">#2B6A3C</color>
+    <color name="tt_sail_red">#E4505F</color>
+    <color name="tt_sun">#FFC94D</color>
+    <color name="tt_ocean">#0879B5</color>
+    <color name="tt_surf">#22ADBA</color>
+    <color name="tt_sky">#8FD6F0</color>
+    <color name="tt_splash">#FFFFFF</color>
+    <color name="tt_surface">#FFFFFF</color>
+    <color name="tt_surface_stamp">#F0FFFFFF</color>
+    <color name="tt_surface_overlay">#D9FFFFFF</color>
+    <color name="tt_ground">#EAF6F5</color>
+    <color name="tt_outline">#8E959C</color>
+    <color name="tt_divider">#CBD0D5</color>
+    <color name="tt_text_primary">#1E2328</color>
+    <color name="tt_text_secondary">#5F666D</color>
+    <color name="tt_text_on_navy">#FFFFFF</color>
+    <color name="tt_ink_luzon">#2B6A3C</color>
+    <color name="tt_ink_visayas">#2A73C2</color>
+    <color name="tt_ink_mindanao">#8A1F63</color>
+</resources>

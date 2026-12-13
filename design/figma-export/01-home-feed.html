@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TripTala Home Feed</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+*{box-sizing:border-box}
+::selection{background:#DCE5EE;color:#0F2A44}
+:focus-visible{outline:2px solid #0F2A44;outline-offset:2px;border-radius:8px}
+a{color:#0F2A44}a:hover{color:#0F2A44}
+.scroll{scrollbar-width:thin;scrollbar-color:#C3CCD5 transparent}
+.place{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:0.01em;line-height:0.9}
+.num{font-variant-numeric:tabular-nums}
+.chip{height:48px;display:inline-flex;align-items:center;border:0;background:transparent;padding:0;cursor:pointer;font:500 14px 'Roboto',sans-serif;color:#0F2A44}
+.chip span.face{height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 11px 0 9px;border-radius:8px;white-space:nowrap;transition:background .2s,border-color .2s}
+.chips{scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip:hover span.face{background:#F1F4F7}
+.media{position:relative;display:block;height:248px;overflow:hidden;text-decoration:none;color:#FFFFFF}
+.scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,42,68,0) 42%,rgba(15,42,68,.72) 100%)}
+.isl{position:absolute;left:16px;top:14px;height:28px;padding:0 12px 0 10px;border-radius:14px;background:rgba(255,255,255,.95);display:inline-flex;align-items:center;gap:6px;font:500 12px 'Roboto',sans-serif;color:#0F2A44}
+.act{min-width:48px;height:48px;padding:0 10px;border:0;background:transparent;border-radius:24px;display:inline-flex;align-items:center;gap:6px;font:500 14px 'Roboto',sans-serif;color:#0F2A44;cursor:pointer;text-decoration:none;transition:background .2s cubic-bezier(.2,0,0,1)}
+.act:hover{background:#EEF2F5}
+.act svg{transition:transform .3s cubic-bezier(.2,0,0,1)}
+.act[aria-pressed="true"] svg{transform:scale(1.12)}
+.fab{position:absolute;right:16px;bottom:96px;height:56px;padding:0 20px 0 16px;border-radius:16px;background:#0F2A44;color:#FFFFFF;display:inline-flex;align-items:center;gap:10px;font:500 15px 'Roboto',sans-serif;text-decoration:none;box-shadow:0 6px 16px rgba(15,42,68,.28),0 1px 3px rgba(15,42,68,.2);transition:background .2s}
+.fab:hover{background:#1C3D5F;color:#FFFFFF}
+.nv{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#5B6B7A;font:500 12px 'Roboto',sans-serif}
+.nv:hover{color:#0F2A44}
+.ind{width:64px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.nv:hover .ind{background:#EEF2F5}
+.nv.on{color:#0F2A44;font-weight:700}
+.nv.on .ind{background:#DCE5EE}
+.nv.post svg{transition:transform .3s cubic-bezier(.2,0,0,1)}
+.nv.post:hover svg{transform:rotate(-6deg) scale(1.06)}
+.nv.post:hover .ind{background:transparent}
+</style>
+
+
+<style>*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}</style>
+</head>
+<body>
+
+
+<div style="position: relative; width: 390px; height: 844px; display: flex; flex-direction: column; background: #FFFFFF; font-family: 'Roboto', system-ui, sans-serif; color: #0F2A44; overflow: hidden">
+
+  <header style="flex-shrink: 0; padding: 24px 0 0; background: #FFFFFF">
+    <div style="height: 64px; display: flex; align-items: center; justify-content: center; padding: 0 16px">
+      <h1 class="place" style="margin: 0; font-size: 32px; letter-spacing: 0.02em">TripTala</h1>
+    </div>
+    <div class="chips" role="group" aria-label="Filter by island group" style="display: flex; gap: 6px; padding: 0 16px 4px; border-bottom: 1px solid #E3E8EC; overflow-x: auto">
+      
+        <button class="chip" type="button" aria-pressed="true">
+          <span class="face" style="border: 1px solid #DCE5EE; background: #DCE5EE">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F2A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+            
+            All
+          </span>
+        </button>
+      
+        <button class="chip" type="button" aria-pressed="false">
+          <span class="face" style="border: 1px solid #C3CCD5; background: transparent">
+            
+            <span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #2B6A3C"></span>
+            Luzon
+          </span>
+        </button>
+      
+        <button class="chip" type="button" aria-pressed="false">
+          <span class="face" style="border: 1px solid #C3CCD5; background: transparent">
+            
+            <span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #2A73C2"></span>
+            Visayas
+          </span>
+        </button>
+      
+        <button class="chip" type="button" aria-pressed="false">
+          <span class="face" style="border: 1px solid #C3CCD5; background: transparent">
+            
+            <span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #8A1F63"></span>
+            Mindanao
+          </span>
+        </button>
+      
+    </div>
+  </header>
+
+  <main class="scroll" style="flex-grow: 1; overflow-y: auto; padding-bottom: 16px">
+    
+      <article aria-label="Banaue story by Anex Serrog" style="padding-bottom: 8px; border-bottom: 8px solid #EEF1F4">
+        <a class="media" href="Details.dc.html">
+          
+            <svg viewBox="0 0 318 200" width="390" height="248" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Trip photo: sunrise over rice terraces">
+              <rect width="318" height="200" fill="#FCE3D3"></rect>
+              <circle cx="236" cy="70" r="22" fill="#F4A261"></circle>
+              <path d="M0 98 L58 62 L112 86 L186 46 L254 84 L318 60 V200 H0Z" fill="#8FA89A"></path>
+              <path d="M0 122 Q80 102 160 120 T318 112 V200 H0Z" fill="#4E7E4A"></path>
+              <path d="M0 140 Q80 120 160 138 T318 130" fill="none" stroke="#A9C98C" stroke-width="2"></path>
+              <path d="M0 157 Q80 137 160 155 T318 147" fill="none" stroke="#A9C98C" stroke-width="2"></path>
+              <path d="M0 174 Q80 154 160 172 T318 164" fill="none" stroke="#A9C98C" stroke-width="2"></path>
+            </svg>
+          
+          
+          
+          <div class="scrim"></div>
+          <span class="isl"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #2B6A3C"></span>Luzon</span>
+          <span style="position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 6px">
+            <span class="place" style="font-size: 52px">Banaue</span>
+            <span style="font-size: 14px; line-height: 20px; color: rgba(255,255,255,.92)">Ifugao</span>
+          </span>
+        </a>
+        <div style="padding: 14px 16px 0">
+          <p style="margin: 0; font-size: 16px; line-height: 24px">We caught the sunrise above the rice terraces in Banaue.</p>
+          <div style="display: flex; align-items: center; gap: 10px; margin-top: 6px; margin-right: -6px">
+            <span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 16px; background: #DCE5EE; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0">AS</span>
+            <div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0">
+              <a href="Profile.dc.html" style="font-size: 14px; font-weight: 500; line-height: 20px; text-decoration: none">Anex Serrog</a>
+              <span class="num" style="font-size: 12px; line-height: 16px; color: #5B6B7A">2 hours ago</span>
+            </div>
+            <button class="act num" type="button" aria-pressed="false" aria-label="Like, 12 likes">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F2A44" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>12
+            </button>
+            <a class="act num" href="Details.dc.html" aria-label="2 comments">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 15a2 2 0 0 1-2 2H8l-4 3V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"></path></svg>2
+            </a>
+          </div>
+        </div>
+      </article>
+    
+      <article aria-label="Siargao story by Mia Reyes" style="padding-bottom: 8px; border-bottom: 8px solid #EEF1F4">
+        <a class="media" href="Details.dc.html">
+          
+          
+          
+            <div style="position: absolute; inset: 0; background: #8A1F63">
+              <div aria-hidden="true" style="position: absolute; right: -18px; top: 26px; width: 170px; height: 120px; border: 3px solid rgba(255,255,255,.18); border-radius: 18px; padding: 5px; transform: rotate(-9deg)"><div style="width: 100%; height: 100%; border: 1.5px solid rgba(255,255,255,.18); border-radius: 13px"></div></div>
+            </div>
+          
+          
+          <span class="isl"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #8A1F63"></span>Mindanao</span>
+          <span style="position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 6px">
+            <span class="place" style="font-size: 52px">Siargao</span>
+            <span style="font-size: 14px; line-height: 20px; color: rgba(255,255,255,.92)">Surigao del Norte</span>
+          </span>
+        </a>
+        <div style="padding: 14px 16px 0">
+          <p style="margin: 0; font-size: 16px; line-height: 24px">Slow mornings and a surf lesson in Siargao.</p>
+          <div style="display: flex; align-items: center; gap: 10px; margin-top: 6px; margin-right: -6px">
+            <span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 16px; background: #DCE5EE; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0">MR</span>
+            <div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0">
+              <a href="Profile.dc.html" style="font-size: 14px; font-weight: 500; line-height: 20px; text-decoration: none">Mia Reyes</a>
+              <span class="num" style="font-size: 12px; line-height: 16px; color: #5B6B7A">Yesterday</span>
+            </div>
+            <button class="act num" type="button" aria-pressed="false" aria-label="Like, 8 likes">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F2A44" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>8
+            </button>
+            <a class="act num" href="Details.dc.html" aria-label="1 comments">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 15a2 2 0 0 1-2 2H8l-4 3V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"></path></svg>1
+            </a>
+          </div>
+        </div>
+      </article>
+    
+      <article aria-label="El Nido story by Luis Cruz" style="padding-bottom: 8px; border-bottom: 8px solid #EEF1F4">
+        <a class="media" href="Details.dc.html">
+          
+          
+            <svg viewBox="0 0 318 200" width="390" height="248" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Trip photo: limestone islands and a lagoon">
+              <rect width="318" height="200" fill="#DDEBF2"></rect>
+              <path d="M22 132 C24 80 44 54 62 60 C78 66 84 102 88 132Z" fill="#2F5D62"></path>
+              <path d="M74 132 C80 94 100 74 118 82 C134 90 136 114 140 132Z" fill="#3F7470"></path>
+              <path d="M196 132 C198 68 222 40 244 48 C266 56 270 102 276 132Z" fill="#2F5D62"></path>
+              <path d="M262 132 C266 106 282 94 296 100 C310 106 312 120 318 132Z" fill="#4C857E"></path>
+              <rect y="130" width="318" height="70" fill="#1F8A8A"></rect>
+              <path d="M0 148 H318 M0 166 H318" stroke="#5FB7B0" stroke-width="1.5" stroke-dasharray="14 10"></path>
+              <path d="M150 150 H184 L178 158 H156Z" fill="#F4F1E8"></path>
+            </svg>
+          
+          
+          <div class="scrim"></div>
+          <span class="isl"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #2B6A3C"></span>Luzon</span>
+          <span style="position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 6px">
+            <span class="place" style="font-size: 52px">El Nido</span>
+            <span style="font-size: 14px; line-height: 20px; color: rgba(255,255,255,.92)">Palawan</span>
+          </span>
+        </a>
+        <div style="padding: 14px 16px 0">
+          <p style="margin: 0; font-size: 16px; line-height: 24px">Island-hopping Tour A. The Big Lagoon at low tide was unreal.</p>
+          <div style="display: flex; align-items: center; gap: 10px; margin-top: 6px; margin-right: -6px">
+            <span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 16px; background: #DCE5EE; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0">LC</span>
+            <div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0">
+              <a href="Profile.dc.html" style="font-size: 14px; font-weight: 500; line-height: 20px; text-decoration: none">Luis Cruz</a>
+              <span class="num" style="font-size: 12px; line-height: 16px; color: #5B6B7A">3 days ago</span>
+            </div>
+            <button class="act num" type="button" aria-pressed="false" aria-label="Like, 21 likes">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F2A44" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>21
+            </button>
+            <a class="act num" href="Details.dc.html" aria-label="5 comments">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 15a2 2 0 0 1-2 2H8l-4 3V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"></path></svg>5
+            </a>
+          </div>
+        </div>
+      </article>
+    
+      <article aria-label="Iloilo story by Sofia Rivera" style="padding-bottom: 8px; border-bottom: 8px solid #EEF1F4">
+        <a class="media" href="Details.dc.html">
+          
+          
+          
+            <div style="position: absolute; inset: 0; background: #2A73C2">
+              <div aria-hidden="true" style="position: absolute; right: -18px; top: 26px; width: 170px; height: 120px; border: 3px solid rgba(255,255,255,.18); border-radius: 18px; padding: 5px; transform: rotate(-9deg)"><div style="width: 100%; height: 100%; border: 1.5px solid rgba(255,255,255,.18); border-radius: 13px"></div></div>
+            </div>
+          
+          
+          <span class="isl"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #2A73C2"></span>Visayas</span>
+          <span style="position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 6px">
+            <span class="place" style="font-size: 52px">Iloilo</span>
+            <span style="font-size: 14px; line-height: 20px; color: rgba(255,255,255,.92)">Iloilo</span>
+          </span>
+        </a>
+        <div style="padding: 14px 16px 0">
+          <p style="margin: 0; font-size: 16px; line-height: 24px">A batchoy crawl through La Paz market, then sunset at the esplanade.</p>
+          <div style="display: flex; align-items: center; gap: 10px; margin-top: 6px; margin-right: -6px">
+            <span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 16px; background: #DCE5EE; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0">SR</span>
+            <div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0">
+              <a href="Profile.dc.html" style="font-size: 14px; font-weight: 500; line-height: 20px; text-decoration: none">Sofia Rivera</a>
+              <span class="num" style="font-size: 12px; line-height: 16px; color: #5B6B7A">4 days ago</span>
+            </div>
+            <button class="act num" type="button" aria-pressed="false" aria-label="Like, 15 likes">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F2A44" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>15
+            </button>
+            <a class="act num" href="Details.dc.html" aria-label="3 comments">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 15a2 2 0 0 1-2 2H8l-4 3V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"></path></svg>3
+            </a>
+          </div>
+        </div>
+      </article>
+    
+  </main>
+
+  <nav aria-label="Main" style="height: 80px; flex-shrink: 0; display: flex; background: #F4F6F8; padding: 0 16px 4px">
+    <a class="nv on" href="Main.dc.html" aria-current="page">
+      <span class="ind"><svg width="24" height="24" viewBox="0 0 24 24" fill="#0F2A44" stroke="#0F2A44" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"></path></svg></span>Feed
+    </a>
+    <a class="nv post" href="Create.dc.html" aria-label="Post a trip" style="color: #0F2A44; font-weight: 700">
+      <span class="ind" style="overflow: visible"><svg width="38" height="38" viewBox="0 0 132 132" aria-hidden="true" style="margin-top: -6px"><defs><mask id="navpass"><rect x="-20" y="-20" width="172" height="172" fill="#fff"></rect><circle cx="22" cy="66" r="10" fill="#000"></circle><circle cx="110" cy="66" r="10" fill="#000"></circle><line x1="22" y1="92" x2="110" y2="92" stroke="#000" stroke-width="7" stroke-dasharray="10 8"></line><path d="M66 24 Q66 52 94 52 Q66 52 66 80 Q66 52 38 52 Q66 52 66 24Z" fill="#000"></path></mask></defs><g transform="rotate(-12 66 66)"><rect x="22" y="12" width="88" height="108" rx="14" fill="#0F2A44" mask="url(#navpass)"></rect></g></svg></span>Post
+    </a>
+    <a class="nv" href="Profile.dc.html">
+      <span class="ind"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20a8 8 0 0 1 16 0"></path></svg></span>Profile
+    </a>
+  </nav>
+</div>
+
+</body>
+</html>

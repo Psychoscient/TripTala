@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TripTala Traveler Profile</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+::selection{background:#DCE5EE;color:#0F2A44}
+:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:8px}
+.scroll{scrollbar-width:thin;scrollbar-color:#8796A5 transparent}
+.place{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:0.01em;line-height:0.9}
+.num{font-variant-numeric:tabular-nums}
+.pass-top{border-radius:20px 20px 0 0;-webkit-mask:radial-gradient(circle 11px at 0 100%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 100%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 11px at 0 100%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 100%,#0000 98%,#000) right/51% 100% no-repeat}
+.pass-bot{border-radius:0 0 20px 20px;-webkit-mask:radial-gradient(circle 11px at 0 0,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 0,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 11px at 0 0,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 0,#0000 98%,#000) right/51% 100% no-repeat}
+.stampbtn{border:0;background:transparent;padding:4px;cursor:pointer;min-height:48px;transition:opacity .25s ease-out}
+.stamp{border:2.5px solid currentColor;border-radius:12px;padding:3px;transition:background .2s,transform .3s cubic-bezier(.2,0,0,1)}
+.stampbtn:hover .stamp{transform:scale(1.04)}
+.stamp-in{border:1px solid currentColor;border-radius:8px;padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.sp{font:500 9px 'Roboto',sans-serif;letter-spacing:.06em;text-transform:uppercase;line-height:11px}
+.sd{font:600 11px 'Barlow Condensed',sans-serif;letter-spacing:.08em;line-height:12px}
+.media{position:relative;display:block;height:200px;overflow:hidden;text-decoration:none;color:#FFFFFF}
+.scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,42,68,0) 40%,rgba(15,42,68,.72) 100%)}
+.txt{height:40px;padding:0 12px;border:0;background:transparent;border-radius:20px;font:500 14px 'Roboto',sans-serif;cursor:pointer}
+.nv{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;font:500 12px 'Roboto',sans-serif}
+.ind{width:64px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.nv.post svg{transition:transform .3s cubic-bezier(.2,0,0,1)}
+.nv.post:hover svg{transform:rotate(-6deg) scale(1.06)}
+</style>
+
+
+<style>*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}</style>
+</head>
+<body>
+
+
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #E8ECEF; font-family: 'Roboto', system-ui, sans-serif; color: #0F2A44; overflow: hidden">
+
+  <header style="flex-shrink: 0; height: 64px; margin-top: 24px; display: flex; align-items: center; padding: 0 16px">
+    <h1 style="margin: 0; font-size: 22px; font-weight: 500; line-height: 28px">Traveler Profile</h1>
+  </header>
+
+  <main class="scroll" style="flex-grow: 1; overflow-y: auto; padding: 4px 0 24px">
+    <section aria-label="Traveler pass" style="margin: 0 16px; filter: drop-shadow(0 6px 16px rgba(15,42,68,.10)) drop-shadow(0 1px 2px rgba(15,42,68,.08))">
+      <div class="pass-top" style="background: #FFFFFF; padding: 22px 20px 22px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; align-items: center; gap: 16px">
+          <span aria-hidden="true" style="width: 64px; height: 64px; border-radius: 32px; background: #DCE5EE; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; flex-shrink: 0">AS</span>
+          <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+            <h2 class="place" style="margin: 0; font-size: 38px">Anex Serrog</h2>
+            <span class="num" style="font-size: 14px; line-height: 20px; color: #5B6B7A">5 stamps across 3 island groups</span>
+          </div>
+        </div>
+        <div class="num" style="display: flex; gap: 16px; font-size: 13px; line-height: 18px; color: #5B6B7A">
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #2B6A3C"></span>Luzon 2</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #2A73C2"></span>Visayas 2</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #8A1F63"></span>Mindanao 1</span>
+        </div>
+      </div>
+      <div class="pass-bot" style="background: #FFFFFF; padding: 0 0 16px">
+        <div style="margin: 0 22px; border-top: 2px dashed #CBD3DB"></div>
+        <div role="group" aria-label="Stamps, tap to filter stories" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 6px; padding: 18px 14px 0">
+          
+            <button class="stampbtn" type="button" aria-pressed="false" aria-label="Banaue stamp, 14 NOV 2026" style="color: #2B6A3C; opacity: 1">
+              <div class="stamp" style="transform: rotate(-5deg); background: transparent">
+                <div class="stamp-in" style="color: #2B6A3C; border-color: #2B6A3C">
+                  <span class="place" style="font-size: 17px">Banaue</span>
+                  <span class="sp">Ifugao</span>
+                  <span class="sd">14 NOV 2026</span>
+                </div>
+              </div>
+            </button>
+          
+            <button class="stampbtn" type="button" aria-pressed="false" aria-label="El Nido stamp, 02 AUG 2026" style="color: #2B6A3C; opacity: 1">
+              <div class="stamp" style="transform: rotate(4deg); background: transparent">
+                <div class="stamp-in" style="color: #2B6A3C; border-color: #2B6A3C">
+                  <span class="place" style="font-size: 17px">El Nido</span>
+                  <span class="sp">Palawan</span>
+                  <span class="sd">02 AUG 2026</span>
+                </div>
+              </div>
+            </button>
+          
+            <button class="stampbtn" type="button" aria-pressed="false" aria-label="Siargao stamp, 18 MAY 2026" style="color: #8A1F63; opacity: 1">
+              <div class="stamp" style="transform: rotate(-2deg); background: transparent">
+                <div class="stamp-in" style="color: #8A1F63; border-color: #8A1F63">
+                  <span class="place" style="font-size: 17px">Siargao</span>
+                  <span class="sp">Surigao del Norte</span>
+                  <span class="sd">18 MAY 2026</span>
+                </div>
+              </div>
+            </button>
+          
+            <button class="stampbtn" type="button" aria-pressed="false" aria-label="Bohol stamp, 09 MAR 2026" style="color: #2A73C2; opacity: 1">
+              <div class="stamp" style="transform: rotate(6deg); background: transparent">
+                <div class="stamp-in" style="color: #2A73C2; border-color: #2A73C2">
+                  <span class="place" style="font-size: 17px">Bohol</span>
+                  <span class="sp">Bohol</span>
+                  <span class="sd">09 MAR 2026</span>
+                </div>
+              </div>
+            </button>
+          
+            <button class="stampbtn" type="button" aria-pressed="false" aria-label="Iloilo stamp, 21 JAN 2026" style="color: #2A73C2; opacity: 1">
+              <div class="stamp" style="transform: rotate(-3deg); background: transparent">
+                <div class="stamp-in" style="color: #2A73C2; border-color: #2A73C2">
+                  <span class="place" style="font-size: 17px">Iloilo</span>
+                  <span class="sp">Iloilo</span>
+                  <span class="sd">21 JAN 2026</span>
+                </div>
+              </div>
+            </button>
+          
+        </div>
+        <p style="margin: 12px 20px 0; font-size: 12px; line-height: 16px; color: #5B6B7A">Tap a stamp to see its stories.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="stories-h" style="margin-top: 24px">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px 10px">
+        <h3 id="stories-h" class="num" style="margin: 0; font-size: 18px; font-weight: 500; line-height: 24px">Stories (5)</h3>
+        
+      </div>
+      
+        <article aria-label="Banaue story" style="background: #FFFFFF; margin-bottom: 8px">
+          <a class="media" href="Details.dc.html">
+            
+              <svg viewBox="0 0 318 164" width="390" height="200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Trip photo: sunrise over rice terraces">
+                <rect width="318" height="164" fill="#FCE3D3"></rect>
+                <circle cx="236" cy="56" r="20" fill="#F4A261"></circle>
+                <path d="M0 84 L58 52 L112 74 L186 38 L254 72 L318 50 V164 H0Z" fill="#8FA89A"></path>
+                <path d="M0 104 Q80 86 160 102 T318 96 V164 H0Z" fill="#4E7E4A"></path>
+                <path d="M0 120 Q80 102 160 118 T318 112" fill="none" stroke="#A9C98C" stroke-width="2"></path>
+                <path d="M0 136 Q80 118 160 134 T318 128" fill="none" stroke="#A9C98C" stroke-width="2"></path>
+              </svg>
+            
+            
+            
+            <div class="scrim"></div>
+            <span style="position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; flex-direction: column; gap: 6px">
+              <span class="place" style="font-size: 44px">Banaue</span>
+              <span style="font-size: 13px; line-height: 18px; color: rgba(255,255,255,.92)">Ifugao · Luzon</span>
+            </span>
+          </a>
+          <div style="padding: 14px 16px 16px">
+            <p style="margin: 0; font-size: 16px; line-height: 24px">We caught the sunrise above the rice terraces in Banaue.</p>
+            <p class="num" style="margin: 8px 0 0; font-size: 13px; line-height: 18px; color: #5B6B7A">2 hours ago · 12 likes · 2 comments</p>
+          </div>
+        </article>
+      
+        <article aria-label="El Nido story" style="background: #FFFFFF; margin-bottom: 8px">
+          <a class="media" href="Details.dc.html">
+            
+            
+              <svg viewBox="0 0 318 164" width="390" height="200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Trip photo: limestone islands and a lagoon">
+                <rect width="318" height="164" fill="#DDEBF2"></rect>
+                <path d="M22 108 C24 62 44 38 62 44 C78 50 84 82 88 108Z" fill="#2F5D62"></path>
+                <path d="M196 108 C198 52 222 26 244 34 C266 42 270 82 276 108Z" fill="#2F5D62"></path>
+                <path d="M262 108 C266 86 282 76 296 82 C310 88 312 98 318 108Z" fill="#4C857E"></path>
+                <rect y="106" width="318" height="58" fill="#1F8A8A"></rect>
+                <path d="M0 124 H318 M0 140 H318" stroke="#5FB7B0" stroke-width="1.5" stroke-dasharray="14 10"></path>
+              </svg>
+            
+            
+            <div class="scrim"></div>
+            <span style="position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; flex-direction: column; gap: 6px">
+              <span class="place" style="font-size: 44px">El Nido</span>
+              <span style="font-size: 13px; line-height: 18px; color: rgba(255,255,255,.92)">Palawan · Luzon</span>
+            </span>
+          </a>
+          <div style="padding: 14px 16px 16px">
+            <p style="margin: 0; font-size: 16px; line-height: 24px">Kayaked into the Secret Lagoon before the tour boats arrived.</p>
+            <p class="num" style="margin: 8px 0 0; font-size: 13px; line-height: 18px; color: #5B6B7A">Aug 2 · 18 likes · 4 comments</p>
+          </div>
+        </article>
+      
+        <article aria-label="Siargao story" style="background: #FFFFFF; margin-bottom: 8px">
+          <a class="media" href="Details.dc.html">
+            
+            
+            
+              <div style="position: absolute; inset: 0; background: #8A1F63">
+                <div aria-hidden="true" style="position: absolute; right: -18px; top: 20px; width: 150px; height: 104px; border: 3px solid rgba(255,255,255,.18); border-radius: 16px; padding: 5px; transform: rotate(-9deg)"><div style="width: 100%; height: 100%; border: 1.5px solid rgba(255,255,255,.18); border-radius: 11px"></div></div>
+              </div>
+            
+            
+            <span style="position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; flex-direction: column; gap: 6px">
+              <span class="place" style="font-size: 44px">Siargao</span>
+              <span style="font-size: 13px; line-height: 18px; color: rgba(255,255,255,.92)">Surigao del Norte · Mindanao</span>
+            </span>
+          </a>
+          <div style="padding: 14px 16px 16px">
+            <p style="margin: 0; font-size: 16px; line-height: 24px">First time standing up on a board at Cloud 9.</p>
+            <p class="num" style="margin: 8px 0 0; font-size: 13px; line-height: 18px; color: #5B6B7A">May 18 · 9 likes · 2 comments</p>
+          </div>
+        </article>
+      
+        <article aria-label="Bohol story" style="background: #FFFFFF; margin-bottom: 8px">
+          <a class="media" href="Details.dc.html">
+            
+            
+            
+              <div style="position: absolute; inset: 0; background: #2A73C2">
+                <div aria-hidden="true" style="position: absolute; right: -18px; top: 20px; width: 150px; height: 104px; border: 3px solid rgba(255,255,255,.18); border-radius: 16px; padding: 5px; transform: rotate(-9deg)"><div style="width: 100%; height: 100%; border: 1.5px solid rgba(255,255,255,.18); border-radius: 11px"></div></div>
+              </div>
+            
+            
+            <span style="position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; flex-direction: column; gap: 6px">
+              <span class="place" style="font-size: 44px">Bohol</span>
+              <span style="font-size: 13px; line-height: 18px; color: rgba(255,255,255,.92)">Bohol · Visayas</span>
+            </span>
+          </a>
+          <div style="padding: 14px 16px 16px">
+            <p style="margin: 0; font-size: 16px; line-height: 24px">Chocolate Hills at golden hour, then a river cruise in Loboc.</p>
+            <p class="num" style="margin: 8px 0 0; font-size: 13px; line-height: 18px; color: #5B6B7A">Mar 9 · 14 likes · 3 comments</p>
+          </div>
+        </article>
+      
+        <article aria-label="Iloilo story" style="background: #FFFFFF; margin-bottom: 8px">
+          <a class="media" href="Details.dc.html">
+            
+            
+            
+              <div style="position: absolute; inset: 0; background: #2A73C2">
+                <div aria-hidden="true" style="position: absolute; right: -18px; top: 20px; width: 150px; height: 104px; border: 3px solid rgba(255,255,255,.18); border-radius: 16px; padding: 5px; transform: rotate(-9deg)"><div style="width: 100%; height: 100%; border: 1.5px solid rgba(255,255,255,.18); border-radius: 11px"></div></div>
+              </div>
+            
+            
+            <span style="position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; flex-direction: column; gap: 6px">
+              <span class="place" style="font-size: 44px">Iloilo</span>
+              <span style="font-size: 13px; line-height: 18px; color: rgba(255,255,255,.92)">Iloilo · Visayas</span>
+            </span>
+          </a>
+          <div style="padding: 14px 16px 16px">
+            <p style="margin: 0; font-size: 16px; line-height: 24px">Molo Church in the morning, batchoy for lunch, Guimaras by afternoon.</p>
+            <p class="num" style="margin: 8px 0 0; font-size: 13px; line-height: 18px; color: #5B6B7A">Jan 21 · 7 likes · 1 comments</p>
+          </div>
+        </article>
+      
+    </section>
+  </main>
+
+  <nav aria-label="Main" style="height: 80px; flex-shrink: 0; display: flex; background: #F4F6F8; padding: 0 16px 4px">
+    <a class="nv" href="Main.dc.html" style="color: #5B6B7A">
+      <span class="ind"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"></path></svg></span>Feed
+    </a>
+    <a class="nv post" href="Create.dc.html" aria-label="Post a trip" style="color: #0F2A44; font-weight: 700">
+      <span class="ind" style="overflow: visible"><svg width="38" height="38" viewBox="0 0 132 132" aria-hidden="true" style="margin-top: -6px"><defs><mask id="navpass"><rect x="-20" y="-20" width="172" height="172" fill="#fff"></rect><circle cx="22" cy="66" r="10" fill="#000"></circle><circle cx="110" cy="66" r="10" fill="#000"></circle><line x1="22" y1="92" x2="110" y2="92" stroke="#000" stroke-width="7" stroke-dasharray="10 8"></line><path d="M66 24 Q66 52 94 52 Q66 52 66 80 Q66 52 38 52 Q66 52 66 24Z" fill="#000"></path></mask></defs><g transform="rotate(-12 66 66)"><rect x="22" y="12" width="88" height="108" rx="14" fill="currentColor" mask="url(#navpass)"></rect></g></svg></span>Post
+    </a>
+    <a class="nv" href="Profile.dc.html" aria-current="page" style="color: #0F2A44; font-weight: 700">
+      <span class="ind" style="background: #DCE5EE"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20a8 8 0 0 1 16 0z"></path></svg></span>Profile
+    </a>
+  </nav>
+</div>
+
+</body>
+</html>

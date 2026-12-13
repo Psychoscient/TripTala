@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TripTala New stamp</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E8ECEF}
+*{box-sizing:border-box}
+::selection{background:#DCE5EE;color:#0F2A44}
+:focus-visible{outline:2px solid #0F2A44;outline-offset:2px;border-radius:8px}
+a{color:#0F2A44}a:hover{color:#0F2A44}
+.place{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:0.01em;line-height:0.9}
+.pass{background:#FFFFFF;border-radius:20px}
+.pass-top{border-radius:20px 20px 0 0;-webkit-mask:radial-gradient(circle 11px at 0 100%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 100%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 11px at 0 100%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 100%,#0000 98%,#000) right/51% 100% no-repeat;background:#FFFFFF}
+.pass-bot{border-radius:0 0 20px 20px;-webkit-mask:radial-gradient(circle 11px at 0 0,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 0,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 11px at 0 0,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 0,#0000 98%,#000) right/51% 100% no-repeat;background:#FFFFFF}
+.tear{margin:0 20px;border-top:2px dashed #CBD3DB}
+.stamp{border:2.5px solid currentColor;border-radius:12px;padding:3px}
+.stamp-in{border:1px solid currentColor;border-radius:8px;padding:8px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.sp{font:500 9px 'Roboto',sans-serif;letter-spacing:.06em;text-transform:uppercase;line-height:11px}
+.sd{font:600 11px 'Barlow Condensed',sans-serif;letter-spacing:.08em;line-height:12px}
+.new{animation:land .62s cubic-bezier(.2,.9,.25,1) .35s both}
+.ring{animation:ring .7s ease-out .55s both}
+@keyframes land{0%{opacity:0;transform:scale(1.9) rotate(-18deg)}70%{opacity:1;transform:scale(.94) rotate(-4deg)}100%{opacity:1;transform:scale(1) rotate(-6deg)}}
+@keyframes ring{0%{opacity:.45;transform:scale(.8)}100%{opacity:0;transform:scale(1.5)}}
+@media (prefers-reduced-motion: reduce){.new{animation:fade .3s ease-out both}.ring{animation:none;opacity:0}@keyframes fade{from{opacity:0}to{opacity:1}}}
+.btn{height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;font:500 15px 'Roboto',sans-serif;text-decoration:none}
+.btn.fill{background:#0F2A44;color:#FFFFFF}.btn.fill:hover{background:#1C3D5F;color:#FFFFFF}
+.btn.line{border:1px solid #8796A5;color:#0F2A44}.btn.line:hover{background:#DCE3E9}
+.skip{height:48px;padding:0 16px;border-radius:24px;display:inline-flex;align-items:center;font:500 14px 'Roboto',sans-serif;text-decoration:none;color:#0F2A44}
+.skip:hover{background:#DCE3E9}
+</style>
+
+
+<style>*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}</style>
+</head>
+<body>
+
+
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #E8ECEF; font-family: 'Roboto', system-ui, sans-serif; color: #0F2A44; overflow: hidden">
+  <div style="height: 64px; margin-top: 24px; display: flex; align-items: center; justify-content: flex-end; padding: 0 8px">
+    <a class="skip" href="Main.dc.html">Skip</a>
+  </div>
+
+  <main style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; padding: 8px 32px 0; gap: 28px">
+    <section class="pass" aria-label="Your pass" style="width: 300px; filter: drop-shadow(0 10px 22px rgba(15,42,68,.14)) drop-shadow(0 1px 2px rgba(15,42,68,.1)); background: transparent">
+      <div class="pass-top" style="padding: 18px 20px 20px; display: flex; align-items: center; gap: 12px">
+        <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 20px; background: #DCE5EE; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700">AS</span>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span class="place" style="font-size: 24px">Anex Serrog</span>
+          <span style="font-size: 12px; line-height: 16px; color: #5B6B7A">6 stamps</span>
+        </div>
+      </div>
+      <div class="pass-bot" style="padding: 0 0 20px">
+        <div class="tear"></div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; padding: 18px 16px 0">
+          <div class="stamp" style="color: #2B6A3C; transform: rotate(-5deg); opacity: .55"><div class="stamp-in"><span class="place" style="font-size: 16px">Banaue</span><span class="sp">Ifugao</span><span class="sd">14 NOV 2026</span></div></div>
+          <div class="stamp" style="color: #2B6A3C; transform: rotate(4deg); opacity: .55"><div class="stamp-in"><span class="place" style="font-size: 16px">El Nido</span><span class="sp">Palawan</span><span class="sd">02 AUG 2026</span></div></div>
+          <div class="stamp" style="color: #8A1F63; transform: rotate(-2deg); opacity: .55"><div class="stamp-in"><span class="place" style="font-size: 16px">Siargao</span><span class="sp">Surigao del Norte</span><span class="sd">18 MAY 2026</span></div></div>
+          <div class="stamp" style="color: #2A73C2; transform: rotate(6deg); opacity: .55"><div class="stamp-in"><span class="place" style="font-size: 16px">Bohol</span><span class="sp">Bohol</span><span class="sd">09 MAR 2026</span></div></div>
+          <div class="stamp" style="color: #2A73C2; transform: rotate(-3deg); opacity: .55"><div class="stamp-in"><span class="place" style="font-size: 16px">Iloilo</span><span class="sp">Iloilo</span><span class="sd">21 JAN 2026</span></div></div>
+          <div style="position: relative">
+            <div class="ring" aria-hidden="true" style="position: absolute; inset: -6px; border-radius: 16px; border: 3px solid #8A1F63"></div>
+            <div class="stamp new" style="color: #8A1F63; background: #FFFFFF"><div class="stamp-in"><span class="place" style="font-size: 16px">Camiguin</span><span class="sp">Camiguin</span><span class="sd">14 NOV 2026</span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div style="display: flex; flex-direction: column; gap: 8px; text-align: center" role="status">
+      <h1 style="margin: 0; font-size: 24px; font-weight: 500; line-height: 30px">Camiguin is on your pass</h1>
+      <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5B6B7A">Your 6th stamp, and your 2nd in Mindanao. Your story is now at the top of the feed.</p>
+    </div>
+  </main>
+
+  <div style="display: flex; flex-direction: column; gap: 10px; padding: 0 24px 32px">
+    <a class="btn fill" href="Main.dc.html">Back to feed</a>
+    <a class="btn line" href="Profile.dc.html">View your pass</a>
+  </div>
+</div>
+
+</body>
+</html>

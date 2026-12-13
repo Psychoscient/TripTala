@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="152dp"
+    android:height="152dp"
+    android:viewportWidth="132"
+    android:viewportHeight="132">
+    <group
+        android:pivotX="66"
+        android:pivotY="66"
+        android:rotation="-12">
+        <path
+            android:pathData="M36,12H96A14,14 0,0 1,110 26V56A10,10 0,0 0,110 76V106A14,14 0,0 1,96 120H36A14,14 0,0 1,22 106V76A10,10 0,0 0,22 56V26A14,14 0,0 1,36 12ZM39,90h9v6h-9ZM56,90h9v6h-9ZM73,90h9v6h-9ZM90,90h9v6h-9Z"
+            android:fillColor="@color/tt_logo_red"
+            android:fillType="evenOdd" />
+    </group>
+</vector>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:height="4dp"
+        android:gravity="center_vertical|fill_horizontal"
+        android:left="20dp"
+        android:right="20dp">
+        <shape android:shape="line">
+            <stroke
+                android:width="2dp"
+                android:color="@color/tt_divider"
+                android:dashGap="4dp"
+                android:dashWidth="6dp" />
+        </shape>
+    </item>
+    <item
+        android:width="11dp"
+        android:height="22dp"
+        android:drawable="@drawable/ic_notch_start"
+        android:gravity="left|center_vertical" />
+    <item
+        android:width="11dp"
+        android:height="22dp"
+        android:drawable="@drawable/ic_notch_end"
+        android:gravity="right|center_vertical" />
+</layer-list>

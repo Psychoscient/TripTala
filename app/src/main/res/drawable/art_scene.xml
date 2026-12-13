@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="390dp"
+    android:height="356dp"
+    android:viewportWidth="390"
+    android:viewportHeight="356">
+    <path
+        android:pathData="M14,196q10,-16 28,-8q14,-18 34,-4q22,-2 20,14ZM292,146q8,-12 22,-7q12,-14 30,-2q16,0 15,9Z"
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.92" />
+    <path
+        android:pathData="M0,232Q36,206 70,218Q104,204 140,232Z"
+        android:fillColor="#7FC4C0" />
+    <path
+        android:pathData="M230,232Q268,188 312,204Q346,172 390,196V232Z"
+        android:fillColor="#2E9270" />
+    <path
+        android:pathData="M286,232Q330,212 390,220V232Z"
+        android:fillColor="#1F7A55" />
+    <path
+        android:pathData="M354,204Q360,172 350,148"
+        android:strokeColor="#7A5234"
+        android:strokeWidth="5"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M350,148q-26,-12 -36,9q19,-9 36,-9q-11,-25 -33,-20q23,3 33,20q10,-23 35,-17q-25,2 -35,17q23,-7 31,14q-15,-14 -31,-14Z"
+        android:fillColor="#1F7A55"
+        android:strokeColor="#1F7A55"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M0,232h390v124h-390Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endColor="#0F86A3"
+                android:endX="0"
+                android:endY="356"
+                android:startColor="#4FD3C9"
+                android:startX="0"
+                android:startY="232"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M22,250h36M306,256h50M36,292h56M262,318h44M300,284h24M70,322h30"
+        android:fillAlpha="0.85"
+        android:strokeAlpha="0.85"
+        android:strokeColor="#D2F6F1"
+        android:strokeWidth="3"
+        android:strokeLineCap="round" />
+</vector>

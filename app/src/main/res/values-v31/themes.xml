@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Salim_HandsOn" parent="Base.Theme.Salim_HandsOn">
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="android:windowSplashScreenBackground">@color/tt_splash</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+</resources>

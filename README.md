@@ -12,10 +12,15 @@ TripTala is a course project and is still being built, screen by screen.
 | Sign in with Google | Built |
 | Create account, with live username and password checks | Built |
 | Pick a username on first sign-in | Built |
-| Home feed | Shows the signed-in name only |
-| Create a post with a photo | Planned |
-| Post details, comments, replies and likes | Planned |
-| Traveler profile, inbox and settings | Planned |
+| Home feed with island filters and "Load more" | Built |
+| Write a trip story and tag its destination | Built |
+| Story page with likes, comments and replies | Built |
+| Edit and delete your own stories and comments | Built |
+| Traveler profile with stamps and stories | Built |
+| Photos on stories | Planned |
+| New-stamp screen, menu, search and bottom bar | Planned |
+| Inbox with mentions and replies | Planned |
+| Settings and sign out | Planned |
 
 ## Built with
 
@@ -36,6 +41,7 @@ You need Android Studio and your own Firebase project.
 5. Add your debug SHA-1 and SHA-256 fingerprints to the Android app, then download `google-services.json` again. Google sign-in needs this.
 6. Create a Cloud Firestore database and paste `firebase/firestore.rules` into its Rules tab.
 7. Run the app on an emulator or a device.
+8. The first time you use an island filter on the feed, Firestore needs a composite index. Create it from the link in the Logcat error.
 
 ## Project layout
 

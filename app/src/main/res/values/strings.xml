@@ -128,4 +128,16 @@
         <item quantity="other">%1$d comments</item>
     </plurals>
     <string name="char_count">%1$d/%2$d</string>
+    <string name="edited_label">%1$s · edited</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="save">Save</string>
+    <string name="edit_story">Edit story</string>
+    <string name="close_edit">Close without saving</string>
+    <string name="story_options">Story options</string>
+    <string name="editing_comment">Editing your comment</string>
+    <string name="delete_comment_title">Delete comment?</string>
+    <string name="delete_replies_note">Its replies will be deleted too.</string>
+    <string name="delete_story_title">Delete this story?</string>
+    <string name="delete_story_note">Its comments and likes go too.</string>
 </resources>

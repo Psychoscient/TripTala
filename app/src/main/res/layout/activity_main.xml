@@ -27,6 +27,7 @@
             android:src="@drawable/ic_close" />
 
         <TextView
+            android:id="@+id/txtTitleAJS"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
@@ -171,6 +172,7 @@
                         android:textSize="14sp" />
 
                     <TextView
+                        android:id="@+id/txtDateAJS"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/today"

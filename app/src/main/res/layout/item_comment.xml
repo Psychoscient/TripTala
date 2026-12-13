@@ -57,11 +57,12 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/metaLayoutAJS"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="-10dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:layout_marginTop="-10dp"
             android:paddingStart="12dp">
 
             <TextView
@@ -72,19 +73,54 @@
                 android:textSize="12sp"
                 tools:text="20 hours ago" />
 
-            <Button
-                android:id="@+id/btnReplyAJS"
-                style="@style/Widget.Material3.Button.TextButton"
+            <LinearLayout
+                android:id="@+id/actionsLayoutAJS"
                 android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:layout_marginStart="4dp"
-                android:minWidth="48dp"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:text="@string/reply"
-                android:textColor="@color/tt_deep_sea"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnReplyAJS"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="4dp"
+                    android:minWidth="48dp"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="@string/reply"
+                    android:textColor="@color/tt_deep_sea"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnEditAJS"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:minWidth="48dp"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="@string/edit"
+                    android:textColor="@color/tt_deep_sea"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/btnDeleteAJS"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:minWidth="48dp"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="@string/delete"
+                    android:textColor="@color/tt_hibiscus"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

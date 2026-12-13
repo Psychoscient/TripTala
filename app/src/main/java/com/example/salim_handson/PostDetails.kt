@@ -1,5 +1,6 @@
 package com.example.salim_handson
 
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.Rect
 import android.graphics.Typeface
@@ -18,6 +19,7 @@ import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -26,13 +28,19 @@ import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.core.view.updatePaddingRelative
 import androidx.core.widget.doAfterTextChanged
+import com.google.android.gms.tasks.Task
+import com.google.android.gms.tasks.Tasks
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.QueryDocumentSnapshot
+import com.google.firebase.firestore.Source
 import kotlin.math.roundToInt
 
 class PostDetails : AppCompatActivity() {
@@ -44,6 +52,10 @@ class PostDetails : AppCompatActivity() {
     private val openThreads = mutableSetOf<String>()
     private var comments = emptyList<QueryDocumentSnapshot>()
     private var replyTo: ReplyTarget? = null
+    private var editing: EditTarget? = null
+    private var story: DocumentSnapshot? = null
+    private var deletingStory = false
+    private val deleting = mutableSetOf<String>()
     private var sentId: String? = null
     private var liked = false
     private var likes = 0
@@ -88,6 +100,15 @@ class PostDetails : AppCompatActivity() {
                 savedInstanceState.getString(STATE_REPLY_PREFILL).orEmpty()
             )
         }
+        savedInstanceState?.getString(STATE_EDIT_ID)?.let {
+            editing = EditTarget(
+                it,
+                savedInstanceState.getString(STATE_EDIT_ORIGINAL).orEmpty(),
+                savedInstanceState.getString(STATE_EDIT_DRAFT).orEmpty(),
+                replyTo
+            )
+            replyTo = null
+        }
         showReplying()
 
         fun status(message: Int) {
@@ -106,9 +127,11 @@ class PostDetails : AppCompatActivity() {
                     return@addSnapshotListener
                 }
                 if (!post.exists()) {
+                    if (deletingStory) return@addSnapshotListener
                     status(if (post.metadata.isFromCache) R.string.feed_offline else R.string.story_missing)
                     return@addSnapshotListener
                 }
+                story = post
                 showStory(post)
                 txtStatus.visibility = View.GONE
                 card.visibility = View.VISIBLE
@@ -141,13 +164,20 @@ class PostDetails : AppCompatActivity() {
                     comments = found.toList()
                     showComments()
                 }
-                val count = found.size()
+                val shown = attached()
+                if (!found.metadata.isFromCache) {
+                    val ids = shown.map { it.id }.toSet()
+                    editing?.let { if (it.reply != null && it.reply.parentId !in ids) editing = it.copy(reply = null) }
+                    editing?.let { if (it.commentId !in ids) stopEditing() }
+                    replyTo?.let { if (it.parentId !in ids) cancelReply() }
+                }
+                val count = shown.size
                 findViewById<TextView>(R.id.txtCommentsTitleAJS).text =
                     resources.getQuantityString(R.plurals.comments_count, count, count)
                 txtCommentsStatus.setText(
                     if (found.metadata.isFromCache) R.string.feed_offline else R.string.comments_empty
                 )
-                txtCommentsStatus.visibility = if (found.isEmpty) View.VISIBLE else View.GONE
+                txtCommentsStatus.visibility = if (shown.isEmpty()) View.VISIBLE else View.GONE
             }
 
         txtLikes.setOnClickListener {
@@ -160,21 +190,24 @@ class PostDetails : AppCompatActivity() {
         btnSend.setOnClickListener { sendComment(postId, edtComment) }
 
         findViewById<Button>(R.id.btnCancelReplyAJS).setOnClickListener {
-            val typed = edtComment.text.toString().removePrefix(replyTo?.prefill.orEmpty())
-            replyTo = null
-            showReplying()
-            edtComment.setText(typed)
-            edtComment.setSelection(edtComment.length())
+            if (editing != null) stopEditing() else cancelReply()
         }
+
+        findViewById<ImageButton>(R.id.btnPostMenuAJS).setOnClickListener { showStoryMenu(it) }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putStringArrayList(STATE_OPEN, ArrayList(openThreads))
-        replyTo?.let {
+        (replyTo ?: editing?.reply)?.let {
             outState.putString(STATE_REPLY_PARENT, it.parentId)
             outState.putString(STATE_REPLY_NAME, it.name)
             outState.putString(STATE_REPLY_PREFILL, it.prefill)
+        }
+        editing?.let {
+            outState.putString(STATE_EDIT_ID, it.commentId)
+            outState.putString(STATE_EDIT_ORIGINAL, it.original)
+            outState.putString(STATE_EDIT_DRAFT, it.draft)
         }
     }
 
@@ -198,7 +231,9 @@ class PostDetails : AppCompatActivity() {
         txtProvince.text = destination?.let { getString(R.string.place_sub, it.province, it.island) }.orEmpty()
         txtProvince.setTextColor(ink)
         findViewById<TextView>(R.id.txtContentAJS).text = post.getString("content").orEmpty()
-        findViewById<TextView>(R.id.txtDateAJS).text = timeAgo(post)
+        findViewById<TextView>(R.id.txtDateAJS).text = dateLine(post)
+        findViewById<ImageButton>(R.id.btnPostMenuAJS).visibility =
+            if (post.getString("user_id") == Session.CURRENT_USER_ID) View.VISIBLE else View.GONE
 
         likes = post.getLong("likes_count")?.toInt() ?: 0
         findViewById<TextView>(R.id.txtLikesAJS).showLike(post.id, liked, likes)
@@ -236,12 +271,134 @@ class PostDetails : AppCompatActivity() {
             }
     }
 
+    private fun showStoryMenu(anchor: View) {
+        val post = story ?: return
+        PopupMenu(this, anchor).apply {
+            menu.add(R.string.edit).setOnMenuItemClickListener {
+                startActivity(
+                    Intent(this@PostDetails, MainActivity::class.java)
+                        .putExtra(MainActivity.EXTRA_POST_ID, post.id)
+                )
+                true
+            }
+            menu.add(R.string.delete).setOnMenuItemClickListener {
+                confirmDelete(R.string.delete_story_title, R.string.delete_story_note) { deleteStory(post) }
+                true
+            }
+            show()
+        }
+    }
+
+    private fun confirmDelete(title: Int, message: Int?, action: () -> Unit) {
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(title)
+            .setPositiveButton(R.string.delete) { _, _ -> action() }
+            .setNegativeButton(R.string.cancel, null)
+        message?.let { dialog.setMessage(it) }
+        dialog.show()
+    }
+
+    private fun deleteStory(post: DocumentSnapshot) {
+        val btnPostMenu = findViewById<ImageButton>(R.id.btnPostMenuAJS)
+        val app = applicationContext
+        val uid = Session.CURRENT_USER_ID
+        val place = post.getString("destination").orEmpty()
+        deletingStory = true
+        btnPostMenu.isEnabled = false
+
+        fun failed(e: Exception) {
+            deletingStory = false
+            btnPostMenu.isEnabled = true
+            Toast.makeText(app, "Failed: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+
+        val thread = conn.collection("tbl_comments").whereEqualTo("post_id", post.id).get(Source.SERVER)
+        val likes = conn.collection("tbl_likes").whereEqualTo("post_id", post.id).get(Source.SERVER)
+        val samePlace = conn.collection("tbl_posts")
+            .whereEqualTo("user_id", uid)
+            .whereEqualTo("destination", place)
+            .limit(2)
+            .get(Source.SERVER)
+
+        Tasks.whenAll(thread, likes, samePlace)
+            .addOnSuccessListener {
+                val batch = conn.batch().delete(post.reference)
+                if (samePlace.result.none { it.id != post.id }) {
+                    batch.update(
+                        conn.collection("tbl_users").document(uid),
+                        "travel_history", FieldValue.arrayRemove(place)
+                    )
+                }
+                batch.commit()
+                    .addOnSuccessListener {
+                        deleteAll((thread.result.documents + likes.result.documents).map { it.reference })
+                        finish()
+                    }
+                    .addOnFailureListener(::failed)
+            }
+            .addOnFailureListener { e ->
+                failed(listOf(thread, likes, samePlace).firstNotNullOfOrNull { it.exception } ?: e)
+            }
+    }
+
+    private fun deleteComment(comment: QueryDocumentSnapshot) {
+        if (!deleting.add(comment.id)) return
+        val app = applicationContext
+        val post = conn.collection("tbl_posts").document(comment.getString("post_id").orEmpty())
+
+        fun failed(e: Exception) {
+            deleting.remove(comment.id)
+            Toast.makeText(app, "Failed: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+
+        fun remove(count: Int): Task<Void> {
+            if (editing?.commentId == comment.id) stopEditing()
+            return conn.batch()
+                .delete(comment.reference)
+                .update(post, "comments_count", FieldValue.increment(-count.toLong()))
+                .commit()
+        }
+
+        if (!comment.getString("parent_id").isNullOrEmpty()) {
+            remove(1).addOnFailureListener(::failed)
+            return
+        }
+        conn.collection("tbl_comments").whereEqualTo("parent_id", comment.id).get(Source.SERVER)
+            .addOnSuccessListener { replies ->
+                remove(1 + replies.size())
+                    .addOnSuccessListener { deleteAll(replies.map { it.reference }) }
+                    .addOnFailureListener(::failed)
+            }
+            .addOnFailureListener(::failed)
+    }
+
+    private fun deleteAll(references: List<DocumentReference>) {
+        val app = applicationContext
+        references.chunked(DELETE_BATCH).forEach { chunk ->
+            val batch = conn.batch()
+            chunk.forEach { batch.delete(it) }
+            batch.commit().addOnFailureListener {
+                chunk.forEach { reference ->
+                    reference.delete().addOnFailureListener { e ->
+                        val gone = (e as? FirebaseFirestoreException)?.code ==
+                            FirebaseFirestoreException.Code.PERMISSION_DENIED
+                        if (!gone) Toast.makeText(app, "Failed: ${e.message}", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun attached(): List<QueryDocumentSnapshot> {
+        val topIds = comments.filter { it.getString("parent_id").isNullOrEmpty() }.map { it.id }.toSet()
+        return comments.filter { it.getString("parent_id").isNullOrEmpty() || it.getString("parent_id") in topIds }
+    }
+
     private fun showComments() {
         val commentsLayout = findViewById<LinearLayout>(R.id.commentsLayoutAJS)
         val estimate = DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
-        val sorted = comments.sortedBy { it.getTimestamp("timestamp", estimate) }
-        val topIds = sorted.filter { it.getString("parent_id").isNullOrEmpty() }.map { it.id }.toSet()
-        val (replies, tops) = sorted.partition { it.getString("parent_id") in topIds }
+        val sorted = attached().sortedBy { it.getTimestamp("timestamp", estimate) }
+        val (tops, replies) = sorted.partition { it.getString("parent_id").isNullOrEmpty() }
         val byParent = replies.groupBy { it.getString("parent_id") }
 
         commentsLayout.removeAllViews()
@@ -277,7 +434,7 @@ class PostDetails : AppCompatActivity() {
         val txtInitials = item.findViewById<TextView>(R.id.txtInitialsAJS)
         item.tag = comment.id
         item.findViewById<TextView>(R.id.txtContentAJS).text = comment.getString("content").orEmpty()
-        item.findViewById<TextView>(R.id.txtDateAJS).text = timeAgo(comment)
+        item.findViewById<TextView>(R.id.txtDateAJS).text = dateLine(comment)
 
         if (isReply) {
             val density = resources.displayMetrics.density
@@ -311,10 +468,73 @@ class PostDetails : AppCompatActivity() {
         item.findViewById<Button>(R.id.btnReplyAJS).setOnClickListener {
             startReply(threadId, userId, txtUsername.text.toString().ifEmpty { "User" })
         }
+        if (userId == Session.CURRENT_USER_ID) showOwnActions(item, comment)
         return item
     }
 
+    private fun showOwnActions(item: View, comment: QueryDocumentSnapshot) {
+        val density = resources.displayMetrics.density
+        val meta = item.findViewById<LinearLayout>(R.id.metaLayoutAJS)
+        meta.orientation = LinearLayout.VERTICAL
+        meta.updatePaddingRelative(start = 0)
+        meta.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = (4 * density).roundToInt() }
+        item.findViewById<TextView>(R.id.txtDateAJS).updatePaddingRelative(start = (14 * density).roundToInt())
+        item.findViewById<View>(R.id.actionsLayoutAJS)
+            .updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = (-10 * density).roundToInt() }
+
+        val btnEdit = item.findViewById<Button>(R.id.btnEditAJS)
+        btnEdit.visibility = View.VISIBLE
+        btnEdit.setOnClickListener { startEdit(comment) }
+
+        val btnDelete = item.findViewById<Button>(R.id.btnDeleteAJS)
+        btnDelete.visibility = View.VISIBLE
+        btnDelete.setOnClickListener {
+            val hasReplies = comments.any { it.getString("parent_id") == comment.id }
+            confirmDelete(
+                R.string.delete_comment_title,
+                if (hasReplies) R.string.delete_replies_note else null
+            ) { deleteComment(comment) }
+        }
+    }
+
+    private fun startEdit(comment: QueryDocumentSnapshot) {
+        val edtComment = findViewById<EditText>(R.id.edtCommentAJS)
+        val draft = editing?.draft ?: edtComment.text.toString().removePrefix(replyTo?.prefill.orEmpty())
+        val original = comment.getString("content").orEmpty()
+        editing = EditTarget(comment.id, original, draft, editing?.reply ?: replyTo)
+        replyTo = null
+        showReplying()
+        edtComment.setText(original)
+        focusComposer(edtComment)
+    }
+
+    private fun stopEditing() {
+        val target = editing ?: return
+        val edtComment = findViewById<EditText>(R.id.edtCommentAJS)
+        editing = null
+        replyTo = target.reply
+        showReplying()
+        edtComment.setText(target.reply?.prefill.orEmpty() + target.draft)
+        edtComment.setSelection(edtComment.length())
+    }
+
+    private fun cancelReply() {
+        val edtComment = findViewById<EditText>(R.id.edtCommentAJS)
+        val typed = edtComment.text.toString().removePrefix(replyTo?.prefill.orEmpty())
+        replyTo = null
+        showReplying()
+        edtComment.setText(typed)
+        edtComment.setSelection(edtComment.length())
+    }
+
+    private fun focusComposer(edtComment: EditText) {
+        edtComment.setSelection(edtComment.length())
+        edtComment.requestFocus()
+        WindowCompat.getInsetsController(window, edtComment).show(WindowInsetsCompat.Type.ime())
+    }
+
     private fun startReply(parentId: String, userId: String, name: String) {
+        stopEditing()
         val edtComment = findViewById<EditText>(R.id.edtCommentAJS)
         val username = authors[userId]?.username.orEmpty()
         val prefill = if (userId == Session.CURRENT_USER_ID || username.isEmpty()) "" else "@$username "
@@ -322,9 +542,7 @@ class PostDetails : AppCompatActivity() {
         replyTo = ReplyTarget(parentId, name, prefill)
         showReplying()
         edtComment.setText(prefill + typed)
-        edtComment.setSelection(edtComment.length())
-        edtComment.requestFocus()
-        WindowCompat.getInsetsController(window, edtComment).show(WindowInsetsCompat.Type.ime())
+        focusComposer(edtComment)
     }
 
     private fun showReplying() {
@@ -332,7 +550,8 @@ class PostDetails : AppCompatActivity() {
         val edtComment = findViewById<EditText>(R.id.edtCommentAJS)
         val target = replyTo
         edtComment.setHint(if (target == null) R.string.write_comment else R.string.write_reply)
-        replyBar.visibility = if (target == null) View.GONE else View.VISIBLE
+        replyBar.visibility = if (target == null && editing == null) View.GONE else View.VISIBLE
+        if (editing != null) findViewById<TextView>(R.id.txtReplyingAJS).setText(R.string.editing_comment)
         if (target == null) return
         val line = getString(R.string.replying_to, target.name)
         val start = line.indexOf(target.name)
@@ -349,6 +568,10 @@ class PostDetails : AppCompatActivity() {
     private fun sendComment(postId: String, edtComment: EditText) {
         if (!canSend(edtComment.text)) return
         val content = edtComment.text.toString().trim()
+        editing?.let {
+            saveEdit(it, content, edtComment)
+            return
+        }
         val target = replyTo
         val ref = conn.collection("tbl_comments").document()
         val batch = conn.batch()
@@ -384,9 +607,40 @@ class PostDetails : AppCompatActivity() {
         }
     }
 
+    private fun saveEdit(target: EditTarget, content: String, edtComment: EditText) {
+        stopEditing()
+        if (content == target.original.trim()) return
+        val app = applicationContext
+        conn.collection("tbl_comments").document(target.commentId)
+            .update(
+                mapOf(
+                    "content" to content,
+                    "edited_at" to FieldValue.serverTimestamp()
+                )
+            )
+            .addOnFailureListener { e ->
+                Toast.makeText(app, "Failed: ${e.message}", Toast.LENGTH_LONG).show()
+                val restored = target.reply?.prefill.orEmpty() + target.draft
+                val untouched = editing == null && replyTo == target.reply && edtComment.text.toString() == restored
+                if (untouched && comments.any { it.id == target.commentId }) {
+                    replyTo = null
+                    editing = target
+                    showReplying()
+                    edtComment.setText(content)
+                }
+            }
+    }
+
     private data class Author(val name: String, val username: String)
 
     private data class ReplyTarget(val parentId: String, val name: String, val prefill: String)
+
+    private data class EditTarget(
+        val commentId: String,
+        val original: String,
+        val draft: String,
+        val reply: ReplyTarget?
+    )
 
     companion object {
         const val EXTRA_POST_ID = "post_id"
@@ -394,5 +648,9 @@ class PostDetails : AppCompatActivity() {
         private const val STATE_REPLY_PARENT = "reply_parent"
         private const val STATE_REPLY_NAME = "reply_name"
         private const val STATE_REPLY_PREFILL = "reply_prefill"
+        private const val STATE_EDIT_ID = "edit_id"
+        private const val STATE_EDIT_ORIGINAL = "edit_original"
+        private const val STATE_EDIT_DRAFT = "edit_draft"
+        private const val DELETE_BATCH = 20
     }
 }

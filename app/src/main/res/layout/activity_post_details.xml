@@ -82,23 +82,47 @@
                     android:paddingEnd="20dp"
                     android:paddingBottom="11dp">
 
-                    <TextView
-                        android:id="@+id/txtPlaceAJS"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/barlow_condensed_bold"
-                        android:includeFontPadding="false"
-                        android:textAllCaps="true"
-                        android:textSize="52sp"
-                        tools:text="Siargao" />
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
 
-                    <TextView
-                        android:id="@+id/txtProvinceAJS"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-medium"
-                        android:textSize="13sp"
-                        tools:text="Surigao del Norte · Mindanao" />
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/txtPlaceAJS"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/barlow_condensed_bold"
+                                android:includeFontPadding="false"
+                                android:textAllCaps="true"
+                                android:textSize="52sp"
+                                tools:text="Siargao" />
+
+                            <TextView
+                                android:id="@+id/txtProvinceAJS"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:textSize="13sp"
+                                tools:text="Surigao del Norte · Mindanao" />
+                        </LinearLayout>
+
+                        <ImageButton
+                            android:id="@+id/btnPostMenuAJS"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:layout_marginEnd="-12dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/story_options"
+                            android:src="@drawable/ic_more"
+                            android:visibility="gone" />
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/txtContentAJS"

@@ -202,7 +202,6 @@ class Display : AppCompatActivity() {
         val txtProvince = template.findViewById<TextView>(R.id.txtProvinceAJS)
         val txtUsername = template.findViewById<TextView>(R.id.txtUsernameAJS)
         val txtInitials = template.findViewById<TextView>(R.id.txtInitialsAJS)
-        val txtContent = template.findViewById<TextView>(R.id.txtContentAJS)
 
         val place = document.getString("destination").orEmpty()
         val destination = places.find { it.place == place }
@@ -211,7 +210,6 @@ class Display : AppCompatActivity() {
         txtPlace.setTextColor(ink)
         txtProvince.text = destination?.let { getString(R.string.place_sub, it.province, it.island) }.orEmpty()
         txtProvince.setTextColor(ink)
-        txtContent.text = document.getString("content").orEmpty()
 
         showCounts(template, document)
         template.findViewById<View>(R.id.txtLikesAJS).setOnClickListener {
@@ -247,11 +245,12 @@ class Display : AppCompatActivity() {
     private fun showCounts(card: View, document: DocumentSnapshot) {
         card.tag = document
         showHeart(card)
+        card.findViewById<TextView>(R.id.txtContentAJS).text = document.getString("content").orEmpty()
         val txtComments = card.findViewById<TextView>(R.id.txtCommentsAJS)
         val comments = document.getLong("comments_count")?.toInt() ?: 0
         txtComments.text = comments.toString()
         txtComments.contentDescription = resources.getQuantityString(R.plurals.comments_count, comments, comments)
-        card.findViewById<TextView>(R.id.txtDateAJS).text = timeAgo(document)
+        card.findViewById<TextView>(R.id.txtDateAJS).text = dateLine(document)
     }
 
     private fun showHeart(card: View) {

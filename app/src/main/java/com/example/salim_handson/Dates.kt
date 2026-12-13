@@ -14,3 +14,8 @@ fun Context.timeAgo(document: DocumentSnapshot): CharSequence {
         else -> DateUtils.getRelativeTimeSpanString(time, now, DateUtils.MINUTE_IN_MILLIS)
     }
 }
+
+fun Context.dateLine(document: DocumentSnapshot): CharSequence {
+    val time = timeAgo(document)
+    return if (document.contains("edited_at")) getString(R.string.edited_label, time) else time
+}

@@ -19,6 +19,15 @@ service cloud.firestore {
     function commentPath(commentId) {
       return /databases/$(database)/documents/tbl_comments/$(commentId);
     }
+    function postPath(postId) {
+      return /databases/$(database)/documents/tbl_posts/$(postId);
+    }
+    function editsText() {
+      return changedOnly(['content', 'mentions', 'mentioned_ids', 'edited_at'])
+        && request.resource.data.content is string
+        && request.resource.data.content.size() > 0
+        && request.resource.data.edited_at == request.time;
+    }
     function ownsNewUsername() {
       return !('username' in request.resource.data)
         || getAfter(usernamePath(request.resource.data.username)).data.user_id == request.auth.uid;
@@ -39,7 +48,7 @@ service cloud.firestore {
       allow update: if signedIn()
         && request.auth.uid == uid
         && request.resource.data.user_id == resource.data.user_id
-        && request.resource.data.travel_history.hasAll(resource.data.travel_history)
+        && request.resource.data.travel_history is list
         && ownsNewUsername()
         && releasesOldUsername();
     }
@@ -76,7 +85,13 @@ service cloud.firestore {
           && !existsAfter(likePath(postId)))
         || (changedOnly(['comments_count'])
           && request.resource.data.comments_count == resource.data.comments_count + 1)
+        || (changedOnly(['comments_count'])
+          && request.resource.data.comments_count < resource.data.comments_count
+          && request.resource.data.comments_count >= 0)
+        || (resource.data.user_id == request.auth.uid && editsText())
       );
+      allow delete: if signedIn()
+        && resource.data.user_id == request.auth.uid;
     }
 
     match /tbl_comments/{commentId} {
@@ -88,6 +103,15 @@ service cloud.firestore {
         && (request.resource.data.parent_id == ''
           || (get(commentPath(request.resource.data.parent_id)).data.post_id == request.resource.data.post_id
             && get(commentPath(request.resource.data.parent_id)).data.parent_id == ''));
+      allow update: if signedIn()
+        && resource.data.user_id == request.auth.uid
+        && editsText();
+      allow delete: if signedIn() && (
+        resource.data.user_id == request.auth.uid
+        || !existsAfter(postPath(resource.data.post_id))
+        || (resource.data.get('parent_id', '') != ''
+          && !existsAfter(commentPath(resource.data.parent_id)))
+      );
     }
 
     match /tbl_likes/{likeId} {
@@ -96,8 +120,10 @@ service cloud.firestore {
         && request.resource.data.user_id == request.auth.uid
         && likeId == request.resource.data.post_id + '_' + request.auth.uid
         && request.resource.data.like_id == likeId;
-      allow delete: if signedIn()
-        && resource.data.user_id == request.auth.uid;
+      allow delete: if signedIn() && (
+        resource.data.user_id == request.auth.uid
+        || !existsAfter(postPath(resource.data.post_id))
+      );
     }
   }
 }

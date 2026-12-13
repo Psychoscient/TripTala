@@ -26,6 +26,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 class MainActivity : AppCompatActivity() {
     private var selected: Destination? = null
     private var stamped = emptyList<String>()
+    private var original: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,6 +59,9 @@ class MainActivity : AppCompatActivity() {
         edtPost.doAfterTextChanged {
             txtCount.text = getString(R.string.char_count, it?.length ?: 0, max)
         }
+
+        val postId = intent.getStringExtra(EXTRA_POST_ID)
+        original = savedInstanceState?.getString(STATE_ORIGINAL)
 
         selected = places.find { it.place == savedInstanceState?.getString(STATE_PLACE) }
         showPlace()
@@ -121,8 +125,61 @@ class MainActivity : AppCompatActivity() {
                 }
         }
 
-        placeLayout.setOnClickListener { pickPlace(places) }
-        pickPlaceLayout.setOnClickListener { pickPlace(places) }
+        if (postId == null) {
+            placeLayout.setOnClickListener { pickPlace(places) }
+            pickPlaceLayout.setOnClickListener { pickPlace(places) }
+        } else {
+            findViewById<TextView>(R.id.txtTitleAJS).setText(R.string.edit_story)
+            findViewById<ImageButton>(R.id.btnBackAJS).contentDescription = getString(R.string.close_edit)
+            btnPost.setText(R.string.save)
+            placeLayout.isFocusable = false
+            pickPlaceLayout.visibility = View.GONE
+            findViewById<View>(R.id.txtHintAJS).visibility = View.GONE
+            busy(true)
+
+            fun missing(message: String) {
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                finish()
+            }
+
+            conn.collection("tbl_posts").document(postId).get()
+                .addOnSuccessListener { found ->
+                    if (!found.exists()) {
+                        missing(getString(R.string.story_missing))
+                        return@addOnSuccessListener
+                    }
+                    selected = places.find { it.place == found.getString("destination") }
+                    showPlace()
+                    findViewById<TextView>(R.id.txtDateAJS).text = timeAgo(found)
+                    if (original == null) {
+                        original = found.getString("content").orEmpty()
+                        edtPost.setText(original)
+                        edtPost.setSelection(edtPost.length())
+                    }
+                    busy(false)
+                }
+                .addOnFailureListener { missing("Failed: ${it.message}") }
+        }
+
+        fun saveEdit(id: String, post: String) {
+            val app = applicationContext
+            if (post != original?.trim()) {
+                conn.collection("tbl_posts").document(id)
+                    .update(
+                        mapOf(
+                            "content" to post,
+                            "edited_at" to FieldValue.serverTimestamp()
+                        )
+                    )
+                    .addOnSuccessListener {
+                        Toast.makeText(app, "Post Updated", Toast.LENGTH_SHORT).show()
+                    }
+                    .addOnFailureListener {
+                        Toast.makeText(app, "Failed: ${it.message}", Toast.LENGTH_LONG).show()
+                    }
+            }
+            finish()
+        }
 
         btnPost.setOnClickListener {
             val post = edtPost.text.toString().trim()
@@ -135,6 +192,11 @@ class MainActivity : AppCompatActivity() {
             }
             if (post.isEmpty()) {
                 Toast.makeText(this, "Enter a post", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            if (postId != null) {
+                busy(true)
+                saveEdit(postId, post)
                 return@setOnClickListener
             }
             if (place == null) {
@@ -150,6 +212,7 @@ class MainActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(STATE_PLACE, selected?.place)
+        outState.putString(STATE_ORIGINAL, original)
     }
 
     private fun showPlace() {
@@ -220,7 +283,9 @@ class MainActivity : AppCompatActivity() {
         dialog.show()
     }
 
-    private companion object {
-        const val STATE_PLACE = "place"
+    companion object {
+        const val EXTRA_POST_ID = "post_id"
+        private const val STATE_PLACE = "place"
+        private const val STATE_ORIGINAL = "original"
     }
 }

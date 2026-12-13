@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.example.salim_handson.PassLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/postCardAJS"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="18dp"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="3dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="bottom"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/txtPlaceAJS"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/barlow_condensed_bold"
+                    android:textAllCaps="true"
+                    android:textSize="36sp"
+                    tools:text="Banaue" />
+
+                <TextView
+                    android:id="@+id/txtProvinceAJS"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:textSize="12sp"
+                    tools:text="Ifugao · Luzon" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/txtDateAJS"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:textColor="@color/tt_text_secondary"
+                android:textSize="12sp"
+                tools:text="2 hours ago" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/txtContentAJS"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textColor="@color/tt_text_primary"
+            android:textSize="16sp"
+            tools:text="We caught the sunrise above the rice terraces in Banaue." />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/viewTearAJS"
+        android:layout_width="match_parent"
+        android:layout_height="22dp"
+        android:background="@drawable/bg_tear"
+        android:layerType="software" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="44dp"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="6dp">
+
+        <TextView
+            android:id="@+id/txtInitialsAJS"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="@drawable/bg_avatar"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:textColor="@color/tt_text_primary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtUsernameAJS"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="@color/tt_text_primary"
+            android:textSize="14sp"
+            tools:text="Anex Serrog" />
+
+        <TextView
+            android:id="@+id/txtLikesAJS"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:drawablePadding="6dp"
+            android:drawableStart="@drawable/ic_heart"
+            android:gravity="center_vertical"
+            android:paddingStart="8dp"
+            android:textColor="@color/tt_text_primary"
+            android:textSize="14sp"
+            tools:text="12" />
+
+        <TextView
+            android:id="@+id/txtCommentsAJS"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:drawablePadding="6dp"
+            android:drawableStart="@drawable/ic_comment"
+            android:gravity="center_vertical"
+            android:textColor="@color/tt_text_primary"
+            android:textSize="14sp"
+            tools:text="2" />
+    </LinearLayout>
+</com.example.salim_handson.PassLayout>

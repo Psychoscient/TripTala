@@ -1,0 +1,226 @@
+package com.example.salim_handson
+
+import android.graphics.Color
+import android.os.Bundle
+import android.view.View
+import android.widget.Button
+import android.widget.EditText
+import android.widget.ImageButton
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
+import androidx.core.widget.doAfterTextChanged
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
+
+class MainActivity : AppCompatActivity() {
+    private var selected: Destination? = null
+    private var stamped = emptyList<String>()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge(
+            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            SystemBarStyle.light(Color.TRANSPARENT, Color.argb(128, 0, 0, 0))
+        )
+        setContentView(R.layout.activity_main)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.mainAJS)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, maxOf(systemBars.bottom, ime.bottom))
+            insets
+        }
+        findViewById<ImageButton>(R.id.btnBackAJS).setOnClickListener { finish() }
+
+        val conn = FirebaseFirestore.getInstance()
+        val auth = FirebaseAuth.getInstance()
+        val edtPost = findViewById<EditText>(R.id.edtPostAJS)
+        val btnPost = findViewById<Button>(R.id.btnPostAJS)
+        val placeLayout = findViewById<View>(R.id.placeLayoutAJS)
+        val pickPlaceLayout = findViewById<View>(R.id.pickPlaceLayoutAJS)
+        val txtUsername = findViewById<TextView>(R.id.txtUsernameAJS)
+        val txtInitials = findViewById<TextView>(R.id.txtInitialsAJS)
+        val places = destinations()
+        val txtCount = findViewById<TextView>(R.id.txtCountAJS)
+        val max = resources.getInteger(R.integer.post_max_length)
+
+        txtCount.text = getString(R.string.char_count, edtPost.length(), max)
+        edtPost.doAfterTextChanged {
+            txtCount.text = getString(R.string.char_count, it?.length ?: 0, max)
+        }
+
+        selected = places.find { it.place == savedInstanceState?.getString(STATE_PLACE) }
+        showPlace()
+
+        fun busy(value: Boolean) {
+            btnPost.isEnabled = !value
+            placeLayout.isEnabled = !value
+            pickPlaceLayout.isEnabled = !value
+            edtPost.isEnabled = !value
+        }
+
+        fun fail(message: String) {
+            busy(false)
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        }
+
+        fun savePost(post: String, uid: String, url: String?, place: String) {
+            val ref = conn.collection("tbl_posts").document()
+            val batch = conn.batch()
+            batch.set(
+                ref, mapOf(
+                    "post_id" to ref.id,
+                    "user_id" to uid,
+                    "content" to post,
+                    "image_url" to url,
+                    "timestamp" to FieldValue.serverTimestamp(),
+                    "likes_count" to 0,
+                    "comments_count" to 0,
+                    "destination" to place,
+                    "mentions" to emptyMap<String, String>(),
+                    "mentioned_ids" to emptyList<String>()
+                )
+            )
+            batch.update(
+                conn.collection("tbl_users").document(uid),
+                "travel_history", FieldValue.arrayUnion(place)
+            )
+            val app = applicationContext
+            batch.commit()
+                .addOnSuccessListener {
+                    Toast.makeText(app, "Post Created", Toast.LENGTH_SHORT).show()
+                }
+                .addOnFailureListener {
+                    Toast.makeText(app, "Post failed: ${it.message}", Toast.LENGTH_LONG).show()
+                }
+            finish()
+        }
+
+        val user = auth.currentUser
+        if (user != null) {
+            val fallback = user.displayName?.takeIf { it.isNotBlank() } ?: "User"
+            txtUsername.text = fallback
+            txtInitials.showAvatar(fallback, user.uid)
+            conn.collection("tbl_users").document(user.uid).get()
+                .addOnSuccessListener { profile ->
+                    val name = profile.getString("name")?.takeIf { it.isNotBlank() } ?: fallback
+                    txtUsername.text = name
+                    txtInitials.showAvatar(name, user.uid)
+                    stamped = (profile.get("travel_history") as? List<*>)?.filterIsInstance<String>().orEmpty()
+                    showPlace()
+                }
+        }
+
+        placeLayout.setOnClickListener { pickPlace(places) }
+        pickPlaceLayout.setOnClickListener { pickPlace(places) }
+
+        btnPost.setOnClickListener {
+            val post = edtPost.text.toString().trim()
+            val author = auth.currentUser
+            val place = selected
+
+            if (author == null) {
+                fail("Please sign in first")
+                return@setOnClickListener
+            }
+            if (post.isEmpty()) {
+                Toast.makeText(this, "Enter a post", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            if (place == null) {
+                Toast.makeText(this, "Pick a destination", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            busy(true)
+            savePost(post, author.uid, null, place.place)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_PLACE, selected?.place)
+    }
+
+    private fun showPlace() {
+        val txtPlace = findViewById<TextView>(R.id.txtPlaceAJS)
+        val txtProvince = findViewById<TextView>(R.id.txtProvinceAJS)
+        val txtPickPlace = findViewById<TextView>(R.id.txtPickPlaceAJS)
+        val txtHint = findViewById<TextView>(R.id.txtHintAJS)
+        val destination = selected
+        val ink = ContextCompat.getColor(this, destination?.ink ?: R.color.tt_text_secondary)
+        txtPlace.setTextColor(ink)
+        txtProvince.setTextColor(ink)
+        if (destination == null) {
+            txtPlace.setText(R.string.where_to)
+            txtProvince.setText(R.string.pick_destination_prompt)
+            txtPickPlace.setText(R.string.pick_place)
+            txtHint.setText(R.string.hint_need_place)
+            return
+        }
+        txtPlace.text = destination.place
+        txtProvince.text = getString(R.string.place_sub, destination.province, destination.island)
+        txtPickPlace.text = destination.place
+        val hint = if (destination.place in stamped) R.string.hint_has_stamp else R.string.hint_new_stamp
+        txtHint.text = getString(hint, destination.place)
+    }
+
+    private fun pickPlace(places: List<Destination>) {
+        val dialog = BottomSheetDialog(this)
+        val sheet = layoutInflater.inflate(R.layout.layout_places, null)
+        val edtSearch = sheet.findViewById<EditText>(R.id.edtSearchPlaceAJS)
+        val placesLayout = sheet.findViewById<LinearLayout>(R.id.placesLayoutAJS)
+        val txtNoPlace = sheet.findViewById<TextView>(R.id.txtNoPlaceAJS)
+
+        fun show(query: String) {
+            placesLayout.removeAllViews()
+            val matches = places.filter {
+                "${it.place} ${it.province} ${it.island}".contains(query, ignoreCase = true)
+            }
+            txtNoPlace.visibility = if (matches.isEmpty()) View.VISIBLE else View.GONE
+            matches.forEach { destination ->
+                val row = layoutInflater.inflate(R.layout.item_place, placesLayout, false)
+                row.findViewById<View>(R.id.viewInkAJS).backgroundTintList =
+                    ContextCompat.getColorStateList(this, destination.ink)
+                row.findViewById<TextView>(R.id.txtPlaceNameAJS).text = destination.place
+                row.findViewById<TextView>(R.id.txtPlaceSubAJS).text =
+                    getString(R.string.place_sub, destination.province, destination.island)
+                val txtStamped = row.findViewById<TextView>(R.id.txtStampedAJS)
+                txtStamped.setTextColor(ContextCompat.getColor(this, destination.ink))
+                txtStamped.visibility = if (destination.place in stamped) View.VISIBLE else View.GONE
+                row.setOnClickListener {
+                    selected = destination
+                    showPlace()
+                    dialog.dismiss()
+                }
+                placesLayout.addView(row)
+            }
+        }
+
+        edtSearch.doAfterTextChanged { show(it.toString().trim()) }
+        show("")
+        dialog.setContentView(sheet)
+        sheet.updateLayoutParams { height = (resources.displayMetrics.heightPixels * 0.75f).toInt() }
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.behavior.skipCollapsed = true
+        dialog.setOnShowListener {
+            dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+                ?.setBackgroundColor(Color.TRANSPARENT)
+        }
+        dialog.show()
+    }
+
+    private companion object {
+        const val STATE_PLACE = "place"
+    }
+}

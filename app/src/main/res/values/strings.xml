@@ -19,10 +19,9 @@
     <string name="create_account">Create account</string>
     <string name="or_divider">or</string>
     <string name="sign_in_with_google">Sign in with Google</string>
-    <string name="signed_in_as">Signed in as</string>
     <string name="feed_empty">Trip stories will show up here.</string>
     <string name="email_or_username">Email or username</string>
-    <string name="email_or_username_hint">name@example.com or username</string>
+    <string name="email_or_username_hint">name@example.com</string>
     <string name="username">Username</string>
     <string name="username_hint">juan.delacruz</string>
     <string name="at_sign">@</string>
@@ -76,4 +75,38 @@
     <string name="hide_password">Hide password</string>
     <string name="show_confirm">Show confirm password</string>
     <string name="hide_confirm">Hide confirm password</string>
+    <string name="compose_prompt">What\'s on your mind?</string>
+    <string name="post_a_trip">Post a trip</string>
+    <string name="post">Post</string>
+    <string name="close_post">Close without posting</string>
+    <string name="where_to">Where to?</string>
+    <string name="pick_destination_prompt">Tap to pick a destination</string>
+    <string name="pick_place">Pick a place</string>
+    <string name="search_places">Search a place or province</string>
+    <string name="no_place_match">No destination matches. Try the province name.</string>
+    <string name="stamped">Stamped</string>
+    <string name="today">Today</string>
+    <string name="hint_need_place">Every story needs a place. A new one adds a stamp to your pass.</string>
+    <string name="hint_new_stamp">%1$s will be a new stamp on your pass.</string>
+    <string name="hint_has_stamp">%1$s is already stamped on your pass.</string>
+    <string name="place_sub">%1$s · %2$s</string>
+    <string name="chip_all">All</string>
+    <string name="island_luzon">Luzon</string>
+    <string name="island_visayas">Visayas</string>
+    <string name="island_mindanao">Mindanao</string>
+    <string name="load_more">Load more</string>
+    <string name="feed_loading">Loading stories…</string>
+    <string name="feed_empty_island">No stories from %1$s yet.</string>
+    <string name="feed_offline">Waiting for a connection…</string>
+    <string name="feed_failed">Couldn\'t load stories.</string>
+    <string name="just_now">Just now</string>
+    <plurals name="likes_count">
+        <item quantity="one">%1$d like</item>
+        <item quantity="other">%1$d likes</item>
+    </plurals>
+    <plurals name="comments_count">
+        <item quantity="one">%1$d comment</item>
+        <item quantity="other">%1$d comments</item>
+    </plurals>
+    <string name="char_count">%1$d/%2$d</string>
 </resources>

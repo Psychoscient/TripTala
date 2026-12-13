@@ -7,7 +7,6 @@ import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
-import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import android.widget.ViewFlipper
@@ -18,12 +17,15 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.firestore.FirebaseFirestore
 
 class SignUp : AppCompatActivity() {
+    private var typing = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
@@ -35,6 +37,8 @@ class SignUp : AppCompatActivity() {
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, maxOf(systemBars.bottom, ime.bottom))
+            typing = insets.isVisible(WindowInsetsCompat.Type.ime())
+            v.post { fitScreen() }
             insets
         }
 
@@ -47,7 +51,6 @@ class SignUp : AppCompatActivity() {
             findViewById(R.id.barStepTwoAJS),
             findViewById(R.id.barStepThreeAJS)
         )
-        val imgBand = findViewById<ImageView>(R.id.imgBandAJS)
         val flipSteps = findViewById<ViewFlipper>(R.id.flipStepsAJS)
         val signInLayout = findViewById<View>(R.id.signInLayoutAJS)
         val txtPassName = findViewById<TextView>(R.id.txtPassNameAJS)
@@ -83,8 +86,7 @@ class SignUp : AppCompatActivity() {
             flipSteps.displayedChild = step
             txtStep.text = getString(R.string.step_format, step + 1, bars.size)
             bars.forEachIndexed { index, bar -> bar.isActivated = index <= step }
-            imgBand.isVisible = step == 0
-            signInLayout.isVisible = step == 0
+            fitScreen()
             btnBack.contentDescription = getString(if (step == 0) R.string.back else R.string.back_step)
         }
 
@@ -262,6 +264,21 @@ class SignUp : AppCompatActivity() {
         }
         btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
         signInLayout.setOnClickListener { finish() }
+    }
+
+    private fun fitScreen() {
+        val root = findViewById<View>(R.id.mainAJS)
+        val density = resources.displayMetrics.density
+        val room = (root.height - root.paddingTop - root.paddingBottom) / density
+        val step = findViewById<ViewFlipper>(R.id.flipStepsAJS).displayedChild
+        findViewById<View>(R.id.imgBandAJS).isVisible = step == 0 && !typing && room >= 700
+        findViewById<View>(R.id.nameLayoutAJS).isVisible = !typing
+        findViewById<View>(R.id.txtStepWhoAJS).isVisible = !typing
+        findViewById<View>(R.id.txtStepReachAJS).isVisible = !typing
+        findViewById<View>(R.id.txtStepSecureAJS).isVisible = !typing
+        findViewById<View>(R.id.txtDisplayHelpAJS).isVisible = !typing
+        findViewById<View>(R.id.signInLayoutAJS).isVisible = step == 0 && !typing
+        findViewById<View>(R.id.cardSignUpAJS).updatePadding(top = if (typing) (8 * density).toInt() else 0)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

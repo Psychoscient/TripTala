@@ -130,7 +130,7 @@
                 android:orientation="vertical"
                 android:paddingStart="24dp"
                 android:paddingEnd="24dp"
-                android:paddingBottom="16dp">
+                android:paddingBottom="4dp">
 
                 <com.example.salim_handson.PassLayout
                     android:id="@+id/cardSignInAJS"
@@ -143,9 +143,9 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:paddingStart="20dp"
-                        android:paddingTop="18dp"
+                        android:paddingTop="14dp"
                         android:paddingEnd="20dp"
-                        android:paddingBottom="10dp">
+                        android:paddingBottom="6dp">
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -160,7 +160,7 @@
                             style="@style/TripTala.Label"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
+                            android:layout_marginTop="10dp"
                             android:labelFor="@id/edtEmailAJS"
                             android:text="@string/email_or_username" />
 
@@ -183,7 +183,7 @@
                             style="@style/TripTala.Label"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
+                            android:layout_marginTop="10dp"
                             android:labelFor="@id/edtPasswordAJS"
                             android:text="@string/password" />
 
@@ -230,9 +230,9 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:paddingStart="20dp"
-                        android:paddingTop="8dp"
+                        android:paddingTop="4dp"
                         android:paddingEnd="20dp"
-                        android:paddingBottom="18dp">
+                        android:paddingBottom="14dp">
 
                         <Button
                             android:id="@+id/btnLoginAJS"
@@ -250,7 +250,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:minHeight="52dp"
-                            android:layout_marginTop="10dp"
+                            android:layout_marginTop="8dp"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
                             android:text="@string/sign_in_with_google"
@@ -265,7 +265,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="2dp"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
                     android:focusable="true"

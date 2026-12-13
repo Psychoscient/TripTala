@@ -64,7 +64,9 @@ class SignIn : AppCompatActivity() {
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
             v.findViewById<View>(R.id.scrollSignInAJS)
                 .setPadding(systemBars.left, 0, systemBars.right, maxOf(systemBars.bottom, ime.bottom))
-            findViewById<View>(R.id.skyTopAJS).updateLayoutParams { height = systemBars.top }
+            findViewById<View>(R.id.skyTopAJS).updateLayoutParams {
+                height = (systemBars.top - (36 * resources.displayMetrics.density).roundToInt()).coerceAtLeast(0)
+            }
             insets
         }
 

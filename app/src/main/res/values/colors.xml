@@ -21,6 +21,10 @@
     <color name="tt_surface_stamp">#F0FFFFFF</color>
     <color name="tt_surface_overlay">#D9FFFFFF</color>
     <color name="tt_ground">#EAF6F5</color>
+    <color name="tt_quiet">#F3F8F8</color>
+    <color name="tt_avatar_rose">#FFD3D8</color>
+    <color name="tt_avatar_aqua">#BFE9EC</color>
+    <color name="tt_avatar_sky">#CDE4FA</color>
     <color name="tt_outline">#8E959C</color>
     <color name="tt_divider">#CBD0D5</color>
     <color name="tt_text_primary">#1E2328</color>

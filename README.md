@@ -49,7 +49,3 @@ You need Android Studio and your own Firebase project.
 ## Design
 
 The look is called The Stamped Pass: a boarding pass at a Philippine beach, with a separate ink color for places in Luzon, Visayas and Mindanao.
-
-## Naming
-
-View IDs are a short component prefix, a name and the developer's initials, for example `btnLoginAJS`.

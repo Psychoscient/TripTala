@@ -20,7 +20,11 @@ import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-class Menu(private val screen: AppCompatActivity, private val beforeSignOut: () -> Unit) {
+class Menu(
+    private val screen: AppCompatActivity,
+    private val showOwnTab: ((Boolean) -> Unit)? = null,
+    private val beforeSignOut: () -> Unit
+) {
     private val drawer = screen.findViewById<DrawerLayout>(R.id.mainAJS)
     private val panel = screen.findViewById<View>(R.id.menuLayoutAJS)
     private val listener: ListenerRegistration
@@ -91,6 +95,11 @@ class Menu(private val screen: AppCompatActivity, private val beforeSignOut: () 
     }
 
     private fun openProfile(stories: Boolean) {
+        if (showOwnTab != null) {
+            drawer.closeDrawer(panel)
+            showOwnTab.invoke(stories)
+            return
+        }
         drawer.closeDrawer(panel, false)
         screen.startActivity(
             Intent(screen, Profile::class.java)

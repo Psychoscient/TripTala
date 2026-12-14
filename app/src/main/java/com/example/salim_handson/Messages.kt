@@ -40,6 +40,8 @@ fun Context.showMessage(message: String?, success: Boolean = false, length: Int 
 
 fun Context.showError(action: String, error: Exception?) {
     Log.w("TripTala", "Couldn't $action", error)
+    val denied = (error as? FirebaseFirestoreException)?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED
+    if (denied && Session.CURRENT_USER_ID.isEmpty() && this !is SignIn && this !is SignUp) return
     showMessage("Couldn't $action. ${reason(error)}")
 }
 

@@ -39,6 +39,20 @@ service cloud.firestore {
       return !('username' in request.resource.data)
         || getAfter(usernamePath(request.resource.data.username)).data.user_id == request.auth.uid;
     }
+    function textIfSet(field) {
+      return request.resource.data.get(field, '') is string;
+    }
+    function typedProfile() {
+      return textIfSet('name')
+        && textIfSet('username')
+        && textIfSet('profile_picture')
+        && textIfSet('cover_photo')
+        && textIfSet('email')
+        && textIfSet('contact')
+        && textIfSet('role')
+        && request.resource.data.get('travel_history', []) is list
+        && (!('inbox_seen_at' in request.resource.data) || request.resource.data.inbox_seen_at is timestamp);
+    }
     function releasesOldUsername() {
       return !('username' in resource.data)
         || ('username' in request.resource.data
@@ -51,11 +65,13 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.auth.uid == uid
         && request.resource.data.user_id == uid
+        && typedProfile()
         && ownsNewUsername();
       allow update: if signedIn()
         && request.auth.uid == uid
         && request.resource.data.user_id == resource.data.user_id
         && request.resource.data.travel_history is list
+        && typedProfile()
         && ownsNewUsername()
         && releasesOldUsername();
     }

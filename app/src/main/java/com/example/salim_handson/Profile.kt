@@ -20,6 +20,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
+import androidx.drawerlayout.widget.DrawerLayout
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
@@ -35,6 +36,7 @@ class Profile : AppCompatActivity() {
     private var likesListener: ListenerRegistration? = null
     private lateinit var cards: PostCards
     private var nav: BottomNav? = null
+    private var menu: Menu? = null
     private var userId = ""
     private var own = false
     private var history = emptyList<String>()
@@ -58,6 +60,8 @@ class Profile : AppCompatActivity() {
         val skyTop = findViewById<View>(R.id.skyTopAJS)
         val statusScrim = findViewById<View>(R.id.statusScrimAJS)
         val btnBack = findViewById<ImageButton>(R.id.btnBackAJS)
+        val btnMenu = findViewById<ImageButton>(R.id.btnMenuAJS)
+        val btnEditProfile = findViewById<Button>(R.id.btnEditProfileAJS)
         val density = resources.displayMetrics.density
         var topInset = 0
 
@@ -66,12 +70,15 @@ class Profile : AppCompatActivity() {
             val navHeight = if (own) (74 * density).roundToInt() else 0
             scroll.setPadding(systemBars.left, 0, systemBars.right, systemBars.bottom + navHeight)
             nav?.inset(systemBars.bottom)
+            menu?.inset(systemBars.top, systemBars.bottom)
             topInset = systemBars.top
             skyTop.updateLayoutParams { height = topInset }
             statusScrim.updateLayoutParams { height = topInset }
-            btnBack.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                topMargin = systemBars.top + (8 * density).roundToInt()
-                leftMargin = systemBars.left + (12 * density).roundToInt()
+            listOf(btnBack, btnMenu).forEach { button ->
+                button.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    topMargin = systemBars.top + (8 * density).roundToInt()
+                    leftMargin = systemBars.left + (12 * density).roundToInt()
+                }
             }
             insets
         }
@@ -88,8 +95,23 @@ class Profile : AppCompatActivity() {
         if (own) {
             btnBack.visibility = View.GONE
             nav = BottomNav(this, BottomNav.Tab.YOU)
+            menu = Menu(this, { tab ->
+                stories = tab
+                place = null
+                showTab()
+                showStories()
+                scroll.scrollTo(0, 0)
+            }) {
+                removeListeners()
+                nav?.release()
+            }
+            btnMenu.visibility = View.VISIBLE
+            btnMenu.setOnClickListener { menu?.open() }
+            btnEditProfile.visibility = View.VISIBLE
+            btnEditProfile.setOnClickListener { startActivity(Intent(this, Settings::class.java)) }
         } else {
             findViewById<View>(R.id.navLayoutAJS).visibility = View.GONE
+            findViewById<DrawerLayout>(R.id.mainAJS).setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
         }
         stories = savedInstanceState?.getBoolean(STATE_STORIES) ?: intent.getBooleanExtra(EXTRA_STORIES, false)
         place = savedInstanceState?.getString(STATE_PLACE)
@@ -178,11 +200,16 @@ class Profile : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        removeListeners()
+        nav?.release()
+        menu?.release()
+        super.onDestroy()
+    }
+
+    private fun removeListeners() {
         userListener?.remove()
         postsListener?.remove()
         likesListener?.remove()
-        nav?.release()
-        super.onDestroy()
     }
 
     private fun time(post: DocumentSnapshot): Date? =

@@ -164,6 +164,7 @@
     <string name="stamp_first_island">Your %1$s place, and your first in %2$s.</string>
     <string name="stamp_note">Your %1$s place, and your %2$s in %3$s.</string>
     <string name="open_menu">Open menu</string>
+    <string name="edit_profile">Edit profile</string>
     <string name="menu_pass">My boarding pass</string>
     <string name="menu_stories">My stories</string>
     <string name="sign_out">Sign out</string>

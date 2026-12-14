@@ -10,7 +10,6 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -120,7 +119,7 @@ class Display : AppCompatActivity() {
         likesListener = conn.collection("tbl_likes").whereEqualTo("user_id", Session.CURRENT_USER_ID)
             .addSnapshotListener { likes, error ->
                 if (likes == null) {
-                    Toast.makeText(this, "Failed: ${error?.message}", Toast.LENGTH_LONG).show()
+                    showError("load your likes", error)
                     return@addSnapshotListener
                 }
                 cards.showLikes(
@@ -171,7 +170,7 @@ class Display : AppCompatActivity() {
                     }
                     txtFeedStatus.setText(R.string.feed_failed)
                     txtFeedStatus.visibility = View.VISIBLE
-                    Toast.makeText(this, "Failed: ${error?.message}", Toast.LENGTH_LONG).show()
+                    showError("load stories", error)
                     return@addSnapshotListener
                 }
                 val fromCache = documents.metadata.isFromCache

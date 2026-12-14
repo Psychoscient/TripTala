@@ -6,7 +6,6 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -55,7 +54,7 @@ class ChooseUsername : AppCompatActivity() {
             fun fail(e: Exception) {
                 btnContinue.isEnabled = true
                 txtUsernameStatus.showIfTaken(username) { btnContinue.isEnabled = false }
-                Toast.makeText(this, "Failed: ${e.message}", Toast.LENGTH_LONG).show()
+                showError("save your username", e)
             }
 
             profile.get()

@@ -35,6 +35,8 @@ import androidx.core.view.updateLayoutParams
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.NoCredentialException
 import androidx.lifecycle.lifecycleScope
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -81,27 +83,28 @@ class SignIn : AppCompatActivity() {
             val login = edtEmail.text.toString().trim().removePrefix("@")
             val password = edtPassword.text.toString()
             if (login.isEmpty() || password.isEmpty()) {
-                Toast.makeText(this, "Enter your email or username and password", Toast.LENGTH_SHORT).show()
+                showMessage("Enter your email or username and password", length = Toast.LENGTH_SHORT)
                 return@setOnClickListener
             }
             btnLogin.isEnabled = false
 
             fun fail(message: String) {
                 btnLogin.isEnabled = true
-                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                showMessage(message)
             }
 
             fun signIn(email: String) {
                 auth.signInWithEmailAndPassword(email, password)
                     .addOnSuccessListener {
-                        Toast.makeText(this, "Signed In", Toast.LENGTH_SHORT).show()
+                        showMessage("Signed In", success = true, length = Toast.LENGTH_SHORT)
                         openHome { btnLogin.isEnabled = true }
                     }
                     .addOnFailureListener { e ->
                         if (e is FirebaseAuthInvalidCredentialsException || e is FirebaseAuthInvalidUserException) {
                             fail(getString(R.string.wrong_login))
                         } else {
-                            fail("Failed: ${e.message}")
+                            btnLogin.isEnabled = true
+                            showError("sign in", e)
                         }
                     }
             }
@@ -124,7 +127,10 @@ class SignIn : AppCompatActivity() {
                         else -> signIn(email)
                     }
                 }
-                .addOnFailureListener { e -> fail("Failed: ${e.message}") }
+                .addOnFailureListener { e ->
+                    btnLogin.isEnabled = true
+                    showError("sign in", e)
+                }
         }
 
         btnGoogle.setOnClickListener {
@@ -356,17 +362,23 @@ class SignIn : AppCompatActivity() {
                         .addOnSuccessListener { saveGoogleUser() }
                         .addOnFailureListener {
                             button.isEnabled = true
-                            Toast.makeText(this@SignIn, it.message, Toast.LENGTH_LONG).show()
+                            this@SignIn.showError("sign in with Google", it)
                         }
                 } else {
                     button.isEnabled = true
-                    Toast.makeText(this@SignIn, "Invalid credential", Toast.LENGTH_SHORT).show()
+                    this@SignIn.showError("sign in with Google", null)
                 }
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: GetCredentialCancellationException) {
+                button.isEnabled = true
+                this@SignIn.showMessage("Sign-in cancelled", length = Toast.LENGTH_SHORT)
+            } catch (e: NoCredentialException) {
+                button.isEnabled = true
+                this@SignIn.showMessage("Add a Google account to this phone first.")
             } catch (e: Exception) {
                 button.isEnabled = true
-                Toast.makeText(this@SignIn, e.message ?: "Sign-in cancelled", Toast.LENGTH_LONG).show()
+                this@SignIn.showError("sign in with Google", e)
             }
         }
     }
@@ -395,7 +407,7 @@ class SignIn : AppCompatActivity() {
         }.addOnFailureListener {
             auth.signOut()
             findViewById<Button>(R.id.btnGoogleAJS).isEnabled = true
-            Toast.makeText(this, it.message, Toast.LENGTH_LONG).show()
+            showError("set up your account", it)
         }
     }
 

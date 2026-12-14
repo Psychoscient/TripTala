@@ -2,17 +2,18 @@ package com.example.salim_handson
 
 import android.content.Context
 import android.widget.TextView
-import android.widget.Toast
 import com.google.android.gms.tasks.Task
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 
 object Likes {
-    private val pending = mutableMapOf<String, Task<Boolean>>()
+    class Change(val liked: Boolean, val count: Int, val task: Task<Boolean>)
 
-    fun running(postId: String): Task<Boolean>? = pending[postId]
+    private val pending = mutableMapOf<String, Change>()
 
-    fun toggle(context: Context, postId: String) {
+    fun running(postId: String): Change? = pending[postId]
+
+    fun toggle(context: Context, postId: String, liked: Boolean, count: Int) {
         if (postId in pending) return
         val app = context.applicationContext
         val conn = FirebaseFirestore.getInstance()
@@ -37,23 +38,35 @@ object Likes {
             transaction.update(post, "likes_count", FieldValue.increment(if (adding) 1L else -1L))
             adding
         }
-        pending[postId] = task
+        val expected = (count + if (liked) -1 else 1).coerceAtLeast(0)
+        pending[postId] = Change(!liked, expected, task)
         task
             .addOnFailureListener { e ->
-                Toast.makeText(app, "Failed: ${e.message}", Toast.LENGTH_LONG).show()
+                app.showError(if (liked) "unlike this story" else "like this story", e)
             }
             .addOnCompleteListener { pending.remove(postId) }
     }
 }
 
+private class Saved(val liked: Boolean, val count: Int)
+
 fun TextView.showLike(postId: String, liked: Boolean, count: Int) {
-    fun ready(value: Boolean) {
-        isEnabled = value
-        alpha = if (value) 1f else 0.4f
+    tag = Saved(liked, count)
+    val change = Likes.running(postId)
+    if (change == null) {
+        drawLike(liked, count)
+        return
     }
-    val running = Likes.running(postId)
-    ready(running == null)
-    running?.addOnCompleteListener { ready(true) }
+    drawLike(change.liked, change.count)
+    change.task.addOnCompleteListener { task ->
+        if (!task.isSuccessful || task.result != change.liked) {
+            val saved = tag as Saved
+            drawLike(saved.liked, saved.count)
+        }
+    }
+}
+
+private fun TextView.drawLike(liked: Boolean, count: Int) {
     text = count.toString()
     val heart = if (liked) R.drawable.ic_heart_filled else R.drawable.ic_heart
     setCompoundDrawablesRelativeWithIntrinsicBounds(heart, 0, 0, 0)

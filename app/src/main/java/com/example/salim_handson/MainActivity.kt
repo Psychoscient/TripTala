@@ -75,7 +75,7 @@ class MainActivity : AppCompatActivity() {
 
         fun fail(message: String) {
             busy(false)
-            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+            showMessage(message)
         }
 
         fun savePost(post: String, uid: String, url: String?, place: String) {
@@ -102,10 +102,10 @@ class MainActivity : AppCompatActivity() {
             val app = applicationContext
             batch.commit()
                 .addOnSuccessListener {
-                    Toast.makeText(app, "Post Created", Toast.LENGTH_SHORT).show()
+                    app.showMessage("Post Created", success = true, length = Toast.LENGTH_SHORT)
                 }
                 .addOnFailureListener {
-                    Toast.makeText(app, "Post failed: ${it.message}", Toast.LENGTH_LONG).show()
+                    app.showError("post your story", it)
                 }
             finish()
         }
@@ -138,7 +138,7 @@ class MainActivity : AppCompatActivity() {
             busy(true)
 
             fun missing(message: String) {
-                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                showMessage(message)
                 finish()
             }
 
@@ -158,7 +158,10 @@ class MainActivity : AppCompatActivity() {
                     }
                     busy(false)
                 }
-                .addOnFailureListener { missing("Failed: ${it.message}") }
+                .addOnFailureListener {
+                    showError("open this story", it)
+                    finish()
+                }
         }
 
         fun saveEdit(id: String, post: String) {
@@ -172,10 +175,10 @@ class MainActivity : AppCompatActivity() {
                         )
                     )
                     .addOnSuccessListener {
-                        Toast.makeText(app, "Post Updated", Toast.LENGTH_SHORT).show()
+                        app.showMessage("Post Updated", success = true, length = Toast.LENGTH_SHORT)
                     }
                     .addOnFailureListener {
-                        Toast.makeText(app, "Failed: ${it.message}", Toast.LENGTH_LONG).show()
+                        app.showError("save your changes", it)
                     }
             }
             finish()
@@ -191,7 +194,7 @@ class MainActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
             if (post.isEmpty()) {
-                Toast.makeText(this, "Enter a post", Toast.LENGTH_SHORT).show()
+                showMessage("Enter a post", length = Toast.LENGTH_SHORT)
                 return@setOnClickListener
             }
             if (postId != null) {
@@ -200,7 +203,7 @@ class MainActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
             if (place == null) {
-                Toast.makeText(this, "Pick a destination", Toast.LENGTH_SHORT).show()
+                showMessage("Pick a destination", length = Toast.LENGTH_SHORT)
                 return@setOnClickListener
             }
 

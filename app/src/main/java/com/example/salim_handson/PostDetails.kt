@@ -15,7 +15,6 @@ import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -123,7 +122,7 @@ class PostDetails : AppCompatActivity() {
             .addSnapshotListener(MetadataChanges.INCLUDE) { post, error ->
                 if (post == null) {
                     status(R.string.story_failed)
-                    Toast.makeText(this, "Failed: ${error?.message}", Toast.LENGTH_LONG).show()
+                    showError("load this story", error)
                     return@addSnapshotListener
                 }
                 if (!post.exists()) {
@@ -142,7 +141,7 @@ class PostDetails : AppCompatActivity() {
         likeListener = conn.collection("tbl_likes").document("${postId}_${Session.CURRENT_USER_ID}")
             .addSnapshotListener { like, error ->
                 if (like == null) {
-                    Toast.makeText(this, "Failed: ${error?.message}", Toast.LENGTH_LONG).show()
+                    showError("load your like", error)
                     return@addSnapshotListener
                 }
                 liked = like.exists()
@@ -157,7 +156,7 @@ class PostDetails : AppCompatActivity() {
                 if (found == null) {
                     txtCommentsStatus.setText(R.string.comments_failed)
                     txtCommentsStatus.visibility = View.VISIBLE
-                    Toast.makeText(this, "Failed: ${error?.message}", Toast.LENGTH_LONG).show()
+                    showError("load comments", error)
                     return@addSnapshotListener
                 }
                 if (found.size() != comments.size || found.documentChanges.isNotEmpty()) {
@@ -181,7 +180,7 @@ class PostDetails : AppCompatActivity() {
             }
 
         txtLikes.setOnClickListener {
-            Likes.toggle(this, postId)
+            Likes.toggle(this, postId, liked, likes)
             txtLikes.showLike(postId, liked, likes)
         }
 
@@ -312,7 +311,7 @@ class PostDetails : AppCompatActivity() {
         fun failed(e: Exception) {
             deletingStory = false
             btnPostMenu.isEnabled = true
-            Toast.makeText(app, "Failed: ${e.message}", Toast.LENGTH_LONG).show()
+            app.showError("delete your story", e)
         }
 
         val thread = conn.collection("tbl_comments").whereEqualTo("post_id", post.id).get(Source.SERVER)
@@ -351,7 +350,7 @@ class PostDetails : AppCompatActivity() {
 
         fun failed(e: Exception) {
             deleting.remove(comment.id)
-            Toast.makeText(app, "Failed: ${e.message}", Toast.LENGTH_LONG).show()
+            app.showError("delete your comment", e)
         }
 
         fun remove(count: Int): Task<Void> {
@@ -385,7 +384,7 @@ class PostDetails : AppCompatActivity() {
                     reference.delete().addOnFailureListener { e ->
                         val gone = (e as? FirebaseFirestoreException)?.code ==
                             FirebaseFirestoreException.Code.PERMISSION_DENIED
-                        if (!gone) Toast.makeText(app, "Failed: ${e.message}", Toast.LENGTH_LONG).show()
+                        if (!gone) app.showError("finish deleting", e)
                     }
                 }
             }
@@ -601,7 +600,7 @@ class PostDetails : AppCompatActivity() {
         showReplying()
         edtComment.text.clear()
         batch.commit().addOnFailureListener { e ->
-            Toast.makeText(app, "Failed: ${e.message}", Toast.LENGTH_LONG).show()
+            app.showError("send your comment", e)
             if (edtComment.text.isEmpty()) {
                 replyTo = target
                 showReplying()
@@ -622,7 +621,7 @@ class PostDetails : AppCompatActivity() {
                 )
             )
             .addOnFailureListener { e ->
-                Toast.makeText(app, "Failed: ${e.message}", Toast.LENGTH_LONG).show()
+                app.showError("save your comment", e)
                 val restored = target.reply?.prefill.orEmpty() + target.draft
                 val untouched = editing == null && replyTo == target.reply && edtComment.text.toString() == restored
                 if (untouched && comments.any { it.id == target.commentId }) {

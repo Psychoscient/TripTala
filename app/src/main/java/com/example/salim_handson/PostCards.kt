@@ -32,7 +32,8 @@ class PostCards(private val screen: AppCompatActivity, private val profileId: St
 
         showCounts(template, document)
         template.findViewById<View>(R.id.txtLikesAJS).setOnClickListener {
-            Likes.toggle(screen, document.id)
+            val post = template.tag as DocumentSnapshot
+            Likes.toggle(screen, post.id, post.id in liked, post.getLong("likes_count")?.toInt() ?: 0)
             showHeart(template)
         }
         template.setOnClickListener {

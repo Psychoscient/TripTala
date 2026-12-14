@@ -17,6 +17,7 @@ TripTala is a course project and is still being built, screen by screen.
 | Story page with likes, comments and replies | Built |
 | Edit and delete your own stories and comments | Built |
 | Traveler profile with stamps and stories | Built |
+| Instant likes, and clear pop-up messages for results and errors | Built |
 | Photos on stories | Planned |
 | New-stamp screen, menu, search and bottom bar | Planned |
 | Inbox with mentions and replies | Planned |

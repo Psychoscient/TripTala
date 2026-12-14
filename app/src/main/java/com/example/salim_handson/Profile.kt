@@ -15,7 +15,6 @@ import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.Space
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -106,7 +105,7 @@ class Profile : AppCompatActivity() {
         userListener = conn.collection("tbl_users").whereEqualTo("user_id", userId)
             .addSnapshotListener(MetadataChanges.INCLUDE) { found, error ->
                 if (found == null) {
-                    Toast.makeText(this, "Failed: ${error?.message}", Toast.LENGTH_LONG).show()
+                    showError("load this profile", error)
                     return@addSnapshotListener
                 }
                 val user = found.documents.firstOrNull()
@@ -125,7 +124,7 @@ class Profile : AppCompatActivity() {
             .addSnapshotListener(MetadataChanges.INCLUDE) { found, error ->
                 if (found == null) {
                     postsStatus = R.string.feed_failed
-                    Toast.makeText(this, "Failed: ${error?.message}", Toast.LENGTH_LONG).show()
+                    showError("load these stories", error)
                     showStories()
                     return@addSnapshotListener
                 }
@@ -138,7 +137,7 @@ class Profile : AppCompatActivity() {
         likesListener = conn.collection("tbl_likes").whereEqualTo("user_id", Session.CURRENT_USER_ID)
             .addSnapshotListener { likes, error ->
                 if (likes == null) {
-                    Toast.makeText(this, "Failed: ${error?.message}", Toast.LENGTH_LONG).show()
+                    showError("load your likes", error)
                     return@addSnapshotListener
                 }
                 cards.showLikes(

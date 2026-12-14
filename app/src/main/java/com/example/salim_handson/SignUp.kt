@@ -232,7 +232,7 @@ class SignUp : AppCompatActivity() {
                         )
                     )
                     batch.commit().addOnSuccessListener {
-                        Toast.makeText(this, "Account Created Successfully", Toast.LENGTH_SHORT).show()
+                        showMessage("Account Created Successfully", success = true, length = Toast.LENGTH_SHORT)
                         auth.signOut()
                         finish()
                     }.addOnFailureListener { e ->
@@ -244,7 +244,7 @@ class SignUp : AppCompatActivity() {
                                 goTo(0)
                             }
                         }
-                        Toast.makeText(this, "Failed: ${e.message}", Toast.LENGTH_LONG).show()
+                        showError("create your account", e)
                     }
                 }
                 .addOnFailureListener { e ->
@@ -254,7 +254,7 @@ class SignUp : AppCompatActivity() {
                         goTo(1)
                         checkContact()
                     } else {
-                        Toast.makeText(this, "Failed: ${e.message}", Toast.LENGTH_LONG).show()
+                        showError("create your account", e)
                     }
                 }
         }

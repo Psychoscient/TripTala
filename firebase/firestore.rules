@@ -22,6 +22,9 @@ service cloud.firestore {
     function postPath(postId) {
       return /databases/$(database)/documents/tbl_posts/$(postId);
     }
+    function likesMovedBy(postId, step) {
+      return getAfter(postPath(postId)).data.likes_count == get(postPath(postId)).data.likes_count + step;
+    }
     function fitsLimit() {
       return request.resource.data.content is string
         && request.resource.data.content.size() <= 500;
@@ -85,6 +88,8 @@ service cloud.firestore {
         && request.resource.data.user_id == request.auth.uid
         && request.resource.data.likes_count == 0
         && request.resource.data.comments_count == 0
+        && request.resource.data.destination is string
+        && request.resource.data.timestamp == request.time
         && fitsLimit();
       allow update: if signedIn() && (
         (changedOnly(['likes_count'])
@@ -112,6 +117,7 @@ service cloud.firestore {
         && request.resource.data.comment_id == commentId
         && request.resource.data.user_id == request.auth.uid
         && fitsLimit()
+        && request.resource.data.timestamp == request.time
         && exists(/databases/$(database)/documents/tbl_posts/$(request.resource.data.post_id))
         && (request.resource.data.parent_id == ''
           || (get(commentPath(request.resource.data.parent_id)).data.post_id == request.resource.data.post_id
@@ -132,10 +138,12 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.user_id == request.auth.uid
         && likeId == request.resource.data.post_id + '_' + request.auth.uid
-        && request.resource.data.like_id == likeId;
+        && request.resource.data.like_id == likeId
+        && likesMovedBy(request.resource.data.post_id, 1);
       allow delete: if signedIn() && (
-        resource.data.user_id == request.auth.uid
-        || !existsAfter(postPath(resource.data.post_id))
+        !existsAfter(postPath(resource.data.post_id))
+        || (resource.data.user_id == request.auth.uid
+          && likesMovedBy(resource.data.post_id, -1))
       );
     }
   }

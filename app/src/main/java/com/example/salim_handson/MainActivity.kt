@@ -36,6 +36,7 @@ class MainActivity : AppCompatActivity() {
             SystemBarStyle.light(Color.TRANSPARENT, Color.argb(128, 0, 0, 0))
         )
         setContentView(R.layout.activity_main)
+        if (!requireUser()) return
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.mainAJS)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
@@ -173,7 +174,7 @@ class MainActivity : AppCompatActivity() {
 
         fun saveEdit(id: String, post: String) {
             val app = applicationContext
-            if (post == original?.trim()) {
+            if (post == original?.trim()?.collapseBreaks()) {
                 finish()
                 return
             }
@@ -198,7 +199,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         btnPost.setOnClickListener {
-            val post = edtPost.text.toString().trim()
+            val post = edtPost.text.toString().trim().collapseBreaks()
             val author = auth.currentUser
             val place = selected
 

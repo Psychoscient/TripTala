@@ -70,6 +70,7 @@ class PostDetails : AppCompatActivity() {
             SystemBarStyle.light(Color.TRANSPARENT, Color.argb(128, 0, 0, 0))
         )
         setContentView(R.layout.activity_post_details)
+        if (!requireUser()) return
         val composer = findViewById<View>(R.id.composerLayoutAJS)
         val space = (10 * resources.displayMetrics.density).roundToInt()
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.mainAJS)) { v, insets ->
@@ -590,7 +591,7 @@ class PostDetails : AppCompatActivity() {
 
     private fun sendComment(postId: String, edtComment: EditText) {
         if (!canSend(edtComment.text)) return
-        val content = edtComment.text.toString().trim()
+        val content = edtComment.text.toString().trim().collapseBreaks()
         editing?.let {
             saveEdit(it, content, edtComment)
             return
@@ -635,7 +636,7 @@ class PostDetails : AppCompatActivity() {
     private fun saveEdit(target: EditTarget, content: String, edtComment: EditText) {
         val old = comments.find { it.id == target.commentId }
         stopEditing()
-        if (content == target.original.trim()) return
+        if (content == target.original.trim().collapseBreaks()) return
         val app = applicationContext
         val replied = old?.takeIf { !it.getString("parent_id").isNullOrEmpty() }?.mentionedIds()?.firstOrNull()
         mentions.resolve(content, old?.mentions().orEmpty()) { mentioned ->

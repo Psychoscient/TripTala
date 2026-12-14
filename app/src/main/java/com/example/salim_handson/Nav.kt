@@ -14,6 +14,16 @@ object Session {
         get() = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
 }
 
+fun Activity.requireUser(): Boolean {
+    if (Session.CURRENT_USER_ID.isNotEmpty()) return true
+    startActivity(
+        Intent(this, SignIn::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+    )
+    finish()
+    return false
+}
+
 fun Activity.openHome(onFailure: () -> Unit) {
     fun open(screen: Class<out Activity>) {
         startActivity(Intent(this, screen))

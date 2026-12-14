@@ -50,6 +50,7 @@ class Display : AppCompatActivity() {
             SystemBarStyle.light(Color.TRANSPARENT, Color.argb(128, 0, 0, 0))
         )
         setContentView(R.layout.activity_display)
+        if (!requireUser()) return
 
         val btnMenu = findViewById<ImageButton>(R.id.btnMenuAJS)
         btnMenu.setOnClickListener { menu?.open() }

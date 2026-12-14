@@ -27,6 +27,8 @@ TripTala is a course project and is still being built, screen by screen.
 | Search stories by place, traveler or words | Built |
 | App icon | Built |
 | Photos on stories | Planned |
+| Profile picture and cover photo | Planned |
+| Edit profile and menu buttons on your own profile | Planned |
 
 ## Built with
 

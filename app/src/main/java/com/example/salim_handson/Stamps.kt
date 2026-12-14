@@ -19,8 +19,10 @@ class StampName(context: Context, attrs: AttributeSet?) : AppCompatTextView(cont
         val room = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
         if (room > 0) {
             paint.textSize = fullSize
-            val longest = text.toString().uppercase().split(" ").maxOf { paint.measureText(it) }
-            if (longest > room) paint.textSize = fullSize * room / longest
+            val words = text.toString().uppercase().split(" ")
+            while (paint.textSize > 1 && words.maxOf { paint.measureText(it) } > room - 1) {
+                paint.textSize -= 1
+            }
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }

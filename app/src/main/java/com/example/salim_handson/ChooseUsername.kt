@@ -57,19 +57,21 @@ class ChooseUsername : AppCompatActivity() {
                 showError("save your username", e)
             }
 
-            profile.get()
-                .addOnSuccessListener { saved ->
-                    val batch = conn.batch()
-                    batch.set(
+            conn.runTransaction { transaction ->
+                val holder = transaction.get(name)
+                val free = !holder.exists() || holder.getString("user_id") == user.uid
+                if (free) {
+                    val saved = transaction.get(profile)
+                    transaction.set(
                         name, mapOf(
                             "user_id" to user.uid,
                             "email" to (if (hasPassword) user.email.orEmpty() else "")
                         )
                     )
                     if (saved.exists()) {
-                        batch.update(profile, "username", username)
+                        transaction.update(profile, "username", username)
                     } else {
-                        batch.set(
+                        transaction.set(
                             profile, mapOf(
                                 "user_id" to user.uid,
                                 "name" to (user.displayName?.takeIf { it.isNotBlank() } ?: "User"),
@@ -83,14 +85,19 @@ class ChooseUsername : AppCompatActivity() {
                             )
                         )
                     }
-                    batch.commit()
-                        .addOnSuccessListener {
-                            startActivity(Intent(this, Display::class.java))
-                            finish()
-                        }
-                        .addOnFailureListener { e -> fail(e) }
                 }
-                .addOnFailureListener { e -> fail(e) }
+                free
+            }.addOnSuccessListener { free ->
+                if (free) {
+                    startActivity(Intent(this, Display::class.java))
+                    finish()
+                } else {
+                    txtUsernameStatus.showStatus(getString(R.string.username_taken, username), R.color.tt_hibiscus_dark)
+                }
+            }.addOnFailureListener { e ->
+                btnContinue.isEnabled = true
+                showError("save your username", e)
+            }
         }
     }
 }

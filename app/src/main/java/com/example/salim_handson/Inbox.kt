@@ -36,6 +36,7 @@ class Inbox : AppCompatActivity() {
             SystemBarStyle.light(Color.TRANSPARENT, Color.argb(128, 0, 0, 0))
         )
         setContentView(R.layout.activity_inbox)
+        if (!requireUser()) return
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.mainAJS)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
@@ -89,6 +90,7 @@ class Inbox : AppCompatActivity() {
     }
 
     private fun markSeen() {
+        if (Session.CURRENT_USER_ID.isEmpty()) return
         conn.collection("tbl_users").document(Session.CURRENT_USER_ID)
             .update("inbox_seen_at", FieldValue.serverTimestamp())
             .addOnFailureListener { Log.w("TripTala", "Couldn't mark the inbox as seen", it) }

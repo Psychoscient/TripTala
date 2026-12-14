@@ -52,6 +52,7 @@ class Profile : AppCompatActivity() {
             SystemBarStyle.light(Color.TRANSPARENT, Color.argb(128, 0, 0, 0))
         )
         setContentView(R.layout.activity_profile)
+        if (!requireUser()) return
 
         val scroll = findViewById<ScrollView>(R.id.scrollProfileAJS)
         val skyTop = findViewById<View>(R.id.skyTopAJS)

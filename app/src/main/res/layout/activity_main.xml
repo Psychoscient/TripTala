@@ -224,4 +224,6 @@
                 android:textSize="13sp" />
         </LinearLayout>
     </ScrollView>
+
+    <include layout="@layout/layout_mentions" />
 </LinearLayout>

@@ -79,7 +79,7 @@ class PostCards(private val screen: AppCompatActivity, private val profileId: St
     fun showCounts(card: View, document: DocumentSnapshot) {
         card.tag = document
         showHeart(card)
-        card.findViewById<TextView>(R.id.txtContentAJS).text = document.getString("content").orEmpty()
+        card.findViewById<TextView>(R.id.txtContentAJS).showMentions(document, profileId)
         val txtComments = card.findViewById<TextView>(R.id.txtCommentsAJS)
         val comments = document.getLong("comments_count")?.toInt() ?: 0
         txtComments.text = comments.toString()

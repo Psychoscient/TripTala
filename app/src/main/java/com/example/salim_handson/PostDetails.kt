@@ -59,6 +59,7 @@ class PostDetails : AppCompatActivity() {
     private var liked = false
     private var likes = 0
     private var authorId: String? = null
+    private lateinit var mentions: Mentions
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -90,13 +91,15 @@ class PostDetails : AppCompatActivity() {
         val discussion = findViewById<View>(R.id.discussionLayoutAJS)
         val edtComment = findViewById<EditText>(R.id.edtCommentAJS)
         val btnSend = findViewById<ImageButton>(R.id.btnSendAJS)
+        mentions = Mentions(edtComment, findViewById(R.id.mentionsLayoutAJS))
 
         savedInstanceState?.getStringArrayList(STATE_OPEN)?.let { openThreads.addAll(it) }
         savedInstanceState?.getString(STATE_REPLY_PARENT)?.let {
             replyTo = ReplyTarget(
                 it,
                 savedInstanceState.getString(STATE_REPLY_NAME).orEmpty(),
-                savedInstanceState.getString(STATE_REPLY_PREFILL).orEmpty()
+                savedInstanceState.getString(STATE_REPLY_PREFILL).orEmpty(),
+                savedInstanceState.getString(STATE_REPLY_USER).orEmpty()
             )
         }
         savedInstanceState?.getString(STATE_EDIT_ID)?.let {
@@ -202,6 +205,7 @@ class PostDetails : AppCompatActivity() {
             outState.putString(STATE_REPLY_PARENT, it.parentId)
             outState.putString(STATE_REPLY_NAME, it.name)
             outState.putString(STATE_REPLY_PREFILL, it.prefill)
+            outState.putString(STATE_REPLY_USER, it.userId)
         }
         editing?.let {
             outState.putString(STATE_EDIT_ID, it.commentId)
@@ -229,7 +233,7 @@ class PostDetails : AppCompatActivity() {
         txtPlace.setTextColor(ink)
         txtProvince.text = destination?.let { getString(R.string.place_sub, it.province, it.island) }.orEmpty()
         txtProvince.setTextColor(ink)
-        findViewById<TextView>(R.id.txtContentAJS).text = post.getString("content").orEmpty()
+        findViewById<TextView>(R.id.txtContentAJS).showMentions(post)
         findViewById<TextView>(R.id.txtDateAJS).text = dateLine(post)
         findViewById<ImageButton>(R.id.btnPostMenuAJS).visibility =
             if (post.getString("user_id") == Session.CURRENT_USER_ID) View.VISIBLE else View.GONE
@@ -435,7 +439,7 @@ class PostDetails : AppCompatActivity() {
         val txtUsername = item.findViewById<TextView>(R.id.txtUsernameAJS)
         val txtInitials = item.findViewById<TextView>(R.id.txtInitialsAJS)
         item.tag = comment.id
-        item.findViewById<TextView>(R.id.txtContentAJS).text = comment.getString("content").orEmpty()
+        item.findViewById<TextView>(R.id.txtContentAJS).showMentions(comment)
         item.findViewById<TextView>(R.id.txtDateAJS).text = dateLine(comment)
 
         if (isReply) {
@@ -541,7 +545,8 @@ class PostDetails : AppCompatActivity() {
         val username = authors[userId]?.username.orEmpty()
         val prefill = if (userId == Session.CURRENT_USER_ID || username.isEmpty()) "" else "@$username "
         val typed = edtComment.text.toString().removePrefix(replyTo?.prefill.orEmpty())
-        replyTo = ReplyTarget(parentId, name, prefill)
+        if (prefill.isNotEmpty()) mentions.remember(username, userId)
+        replyTo = ReplyTarget(parentId, name, prefill, userId)
         showReplying()
         edtComment.setText(prefill + typed)
         focusComposer(edtComment)
@@ -576,66 +581,75 @@ class PostDetails : AppCompatActivity() {
         }
         val target = replyTo
         val ref = conn.collection("tbl_comments").document()
-        val batch = conn.batch()
-        batch.set(
-            ref, mapOf(
-                "comment_id" to ref.id,
-                "post_id" to postId,
-                "user_id" to Session.CURRENT_USER_ID,
-                "content" to content,
-                "timestamp" to FieldValue.serverTimestamp(),
-                "parent_id" to target?.parentId.orEmpty(),
-                "mentions" to emptyMap<String, String>(),
-                "mentioned_ids" to emptyList<String>()
-            )
-        )
-        batch.update(
-            conn.collection("tbl_posts").document(postId),
-            "comments_count", FieldValue.increment(1)
-        )
         val app = applicationContext
         sentId = ref.id
         target?.let { openThreads.add(it.parentId) }
         replyTo = null
         showReplying()
         edtComment.text.clear()
-        batch.commit().addOnFailureListener { e ->
-            app.showError("send your comment", e)
-            if (edtComment.text.isEmpty()) {
-                replyTo = target
-                showReplying()
-                edtComment.setText(content)
+        mentions.resolve(content) { mentioned ->
+            val batch = conn.batch()
+            batch.set(
+                ref, mapOf(
+                    "comment_id" to ref.id,
+                    "post_id" to postId,
+                    "user_id" to Session.CURRENT_USER_ID,
+                    "content" to content,
+                    "timestamp" to FieldValue.serverTimestamp(),
+                    "parent_id" to target?.parentId.orEmpty(),
+                    "mentions" to mentioned,
+                    "mentioned_ids" to (listOfNotNull(target?.userId) + mentioned.values).distinct()
+                )
+            )
+            batch.update(
+                conn.collection("tbl_posts").document(postId),
+                "comments_count", FieldValue.increment(1)
+            )
+            batch.commit().addOnFailureListener { e ->
+                app.showError("send your comment", e)
+                if (edtComment.text.isEmpty()) {
+                    replyTo = target
+                    showReplying()
+                    edtComment.setText(content)
+                }
             }
         }
     }
 
     private fun saveEdit(target: EditTarget, content: String, edtComment: EditText) {
+        val old = comments.find { it.id == target.commentId }
         stopEditing()
         if (content == target.original.trim()) return
         val app = applicationContext
-        conn.collection("tbl_comments").document(target.commentId)
-            .update(
-                mapOf(
-                    "content" to content,
-                    "edited_at" to FieldValue.serverTimestamp()
+        val replied = old?.takeIf { !it.getString("parent_id").isNullOrEmpty() }?.mentionedIds()?.firstOrNull()
+        mentions.resolve(content, old?.mentions().orEmpty()) { mentioned ->
+            conn.collection("tbl_comments").document(target.commentId)
+                .update(
+                    mapOf(
+                        "content" to content,
+                        "mentions" to mentioned,
+                        "mentioned_ids" to (listOfNotNull(replied) + mentioned.values).distinct(),
+                        "edited_at" to FieldValue.serverTimestamp()
+                    )
                 )
-            )
-            .addOnFailureListener { e ->
-                app.showError("save your comment", e)
-                val restored = target.reply?.prefill.orEmpty() + target.draft
-                val untouched = editing == null && replyTo == target.reply && edtComment.text.toString() == restored
-                if (untouched && comments.any { it.id == target.commentId }) {
-                    replyTo = null
-                    editing = target
-                    showReplying()
-                    edtComment.setText(content)
+                .addOnFailureListener { e ->
+                    app.showError("save your comment", e)
+                    val restored = target.reply?.prefill.orEmpty() + target.draft
+                    val untouched =
+                        editing == null && replyTo == target.reply && edtComment.text.toString() == restored
+                    if (untouched && comments.any { it.id == target.commentId }) {
+                        replyTo = null
+                        editing = target
+                        showReplying()
+                        edtComment.setText(content)
+                    }
                 }
-            }
+        }
     }
 
     private data class Author(val name: String, val username: String)
 
-    private data class ReplyTarget(val parentId: String, val name: String, val prefill: String)
+    private data class ReplyTarget(val parentId: String, val name: String, val prefill: String, val userId: String)
 
     private data class EditTarget(
         val commentId: String,
@@ -650,6 +664,7 @@ class PostDetails : AppCompatActivity() {
         private const val STATE_REPLY_PARENT = "reply_parent"
         private const val STATE_REPLY_NAME = "reply_name"
         private const val STATE_REPLY_PREFILL = "reply_prefill"
+        private const val STATE_REPLY_USER = "reply_user"
         private const val STATE_EDIT_ID = "edit_id"
         private const val STATE_EDIT_ORIGINAL = "edit_original"
         private const val STATE_EDIT_DRAFT = "edit_draft"

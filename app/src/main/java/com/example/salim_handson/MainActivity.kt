@@ -27,6 +27,7 @@ class MainActivity : AppCompatActivity() {
     private var selected: Destination? = null
     private var stamped: List<String>? = null
     private var original: String? = null
+    private var originalMentions = emptyMap<String, String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,6 +55,7 @@ class MainActivity : AppCompatActivity() {
         val places = destinations()
         val txtCount = findViewById<TextView>(R.id.txtCountAJS)
         val max = resources.getInteger(R.integer.post_max_length)
+        val mentions = Mentions(edtPost, findViewById(R.id.mentionsLayoutAJS))
 
         txtCount.text = getString(R.string.char_count, edtPost.length(), max)
         edtPost.doAfterTextChanged {
@@ -78,7 +80,7 @@ class MainActivity : AppCompatActivity() {
             showMessage(message)
         }
 
-        fun savePost(post: String, uid: String, url: String?, place: String) {
+        fun savePost(post: String, uid: String, url: String?, place: String, mentioned: Map<String, String>) {
             val ref = conn.collection("tbl_posts").document()
             val batch = conn.batch()
             batch.set(
@@ -91,8 +93,8 @@ class MainActivity : AppCompatActivity() {
                     "likes_count" to 0,
                     "comments_count" to 0,
                     "destination" to place,
-                    "mentions" to emptyMap<String, String>(),
-                    "mentioned_ids" to emptyList<String>()
+                    "mentions" to mentioned,
+                    "mentioned_ids" to mentioned.values.distinct()
                 )
             )
             batch.update(
@@ -108,7 +110,7 @@ class MainActivity : AppCompatActivity() {
                 .addOnFailureListener {
                     app.showError("post your story", it)
                 }
-            if (history != null && place !in history) {
+            if (history != null && place !in history && !isFinishing && !isDestroyed) {
                 NewStamp.open(this, place, history, txtUsername.text.toString(), ref.id)
             }
             finish()
@@ -153,6 +155,7 @@ class MainActivity : AppCompatActivity() {
                         return@addOnSuccessListener
                     }
                     selected = places.find { it.place == found.getString("destination") }
+                    originalMentions = found.mentions()
                     showPlace()
                     findViewById<TextView>(R.id.txtDateAJS).text = timeAgo(found)
                     if (original == null) {
@@ -170,11 +173,17 @@ class MainActivity : AppCompatActivity() {
 
         fun saveEdit(id: String, post: String) {
             val app = applicationContext
-            if (post != original?.trim()) {
+            if (post == original?.trim()) {
+                finish()
+                return
+            }
+            mentions.resolve(post, originalMentions) { mentioned ->
                 conn.collection("tbl_posts").document(id)
                     .update(
                         mapOf(
                             "content" to post,
+                            "mentions" to mentioned,
+                            "mentioned_ids" to mentioned.values.distinct(),
                             "edited_at" to FieldValue.serverTimestamp()
                         )
                     )
@@ -184,8 +193,8 @@ class MainActivity : AppCompatActivity() {
                     .addOnFailureListener {
                         app.showError("save your changes", it)
                     }
+                finish()
             }
-            finish()
         }
 
         btnPost.setOnClickListener {
@@ -212,7 +221,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             busy(true)
-            savePost(post, author.uid, null, place.place)
+            mentions.resolve(post) { savePost(post, author.uid, null, place.place, it) }
         }
     }
 

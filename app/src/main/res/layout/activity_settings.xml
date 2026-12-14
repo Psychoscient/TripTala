@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mainAJS"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/tt_ground"
+    android:orientation="vertical"
+    tools:context=".Settings">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="16dp">
+
+        <ImageButton
+            android:id="@+id/btnBackAJS"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/back"
+            android:src="@drawable/ic_back" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:text="@string/settings"
+            android:textColor="@color/tt_text_primary"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="@string/account"
+                android:textColor="@color/tt_deep_sea"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/cardAccountAJS"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_settings_card"
+                android:divider="@drawable/bg_divider"
+                android:elevation="2dp"
+                android:orientation="vertical"
+                android:showDividers="middle">
+
+                <LinearLayout
+                    android:id="@+id/nameLayoutAJS"
+                    style="@style/TripTala.SettingsRow">
+
+                    <LinearLayout style="@style/TripTala.SettingsText">
+
+                        <TextView
+                            style="@style/TripTala.SettingsLabel"
+                            android:text="@string/display_name" />
+
+                        <TextView
+                            android:id="@+id/txtNameAJS"
+                            style="@style/TripTala.SettingsValue"
+                            tools:text="Anex Serrog" />
+                    </LinearLayout>
+
+                    <ImageView style="@style/TripTala.SettingsChevron" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/usernameLayoutAJS"
+                    style="@style/TripTala.SettingsRow">
+
+                    <LinearLayout style="@style/TripTala.SettingsText">
+
+                        <TextView
+                            style="@style/TripTala.SettingsLabel"
+                            android:text="@string/username" />
+
+                        <TextView
+                            android:id="@+id/txtHandleAJS"
+                            style="@style/TripTala.SettingsValue"
+                            tools:text="@anex.serrog" />
+                    </LinearLayout>
+
+                    <ImageView style="@style/TripTala.SettingsChevron" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/contactLayoutAJS"
+                    style="@style/TripTala.SettingsRow">
+
+                    <LinearLayout style="@style/TripTala.SettingsText">
+
+                        <TextView
+                            style="@style/TripTala.SettingsLabel"
+                            android:text="@string/mobile_number" />
+
+                        <TextView
+                            android:id="@+id/txtContactAJS"
+                            style="@style/TripTala.SettingsValue"
+                            tools:text="+63 999 888 0000" />
+                    </LinearLayout>
+
+                    <ImageView style="@style/TripTala.SettingsChevron" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/emailLayoutAJS"
+                    style="@style/TripTala.SettingsRow">
+
+                    <LinearLayout style="@style/TripTala.SettingsText">
+
+                        <TextView
+                            style="@style/TripTala.SettingsLabel"
+                            android:text="@string/email_address" />
+
+                        <TextView
+                            android:id="@+id/txtEmailAJS"
+                            style="@style/TripTala.SettingsValue"
+                            tools:text="anex@example.com" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/imgEmailAJS"
+                        style="@style/TripTala.SettingsChevron" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/passwordLayoutAJS"
+                    style="@style/TripTala.SettingsRow">
+
+                    <LinearLayout style="@style/TripTala.SettingsText">
+
+                        <TextView
+                            style="@style/TripTala.SettingsLabel"
+                            android:text="@string/password" />
+
+                        <TextView
+                            style="@style/TripTala.SettingsValue"
+                            android:text="@string/change_password" />
+                    </LinearLayout>
+
+                    <ImageView style="@style/TripTala.SettingsChevron" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -19,11 +19,11 @@ TripTala is a course project and is still being built, screen by screen.
 | Traveler profile with stamps and stories | Built |
 | Instant likes, and clear pop-up messages for results and errors | Built |
 | New-stamp moment when you post about a new place | Built |
-| Menu with your pass, your stories and sign out | Built |
+| Menu with your pass, your stories, settings and sign out | Built |
 | Photos on stories | Planned |
 | Search and bottom bar | Planned |
 | Inbox with mentions and replies | Planned |
-| Settings | Planned |
+| Settings: change your name, username, mobile number, email (by verification link) and password | Built |
 
 ## Built with
 

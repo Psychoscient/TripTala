@@ -102,7 +102,7 @@ class SignUp : AppCompatActivity() {
             val taken = email.equals(takenEmail, ignoreCase = true)
             val emailOk = Patterns.EMAIL_ADDRESS.matcher(email).matches() && !taken
             val mobile = mobileDigits()
-            val mobileOk = mobile.length == 10 && mobile.startsWith("9")
+            val mobileOk = isMobile(mobile)
             txtEmailStatus.isVisible = taken || (contactTried && !emailOk)
             txtEmailStatus.showStatus(
                 getString(if (taken) R.string.email_taken else R.string.email_invalid),
@@ -120,33 +120,9 @@ class SignUp : AppCompatActivity() {
         fun checkPasswords(): Boolean {
             val password = edtPassword.text.toString()
             val confirm = edtConfirmPassword.text.toString()
-            val rules = listOf(
-                Triple(txtRuleLength, R.string.rule_length, password.length >= 8),
-                Triple(txtRuleNumber, R.string.rule_number, password.any { it.isDigit() }),
-                Triple(
-                    txtRuleSpecial,
-                    R.string.rule_special,
-                    password.any { !it.isLetterOrDigit() && !it.isWhitespace() })
-            )
-            rules.forEach { (view, label, met) ->
-                val rule = getString(label)
-                when {
-                    met -> view.showStatus(rule, R.color.tt_success)
-                    passwordTried -> view.showStatus(rule, R.color.tt_hibiscus_dark)
-                    else -> view.showStatus(rule, R.color.tt_text_secondary, R.drawable.ic_dot)
-                }
-                view.contentDescription = getString(if (met) R.string.rule_met else R.string.rule_unmet, rule)
-            }
-            val match = confirm.isNotEmpty() && confirm == password
-            txtConfirmStatus.isVisible = confirm.isNotEmpty() || passwordTried
-            when {
-                confirm.isEmpty() -> txtConfirmStatus.showStatus(
-                    getString(R.string.password_retype), R.color.tt_hibiscus_dark
-                )
-                match -> txtConfirmStatus.showStatus(getString(R.string.passwords_match), R.color.tt_success)
-                else -> txtConfirmStatus.showStatus(getString(R.string.passwords_differ), R.color.tt_hibiscus_dark)
-            }
-            return match && rules.all { it.third }
+            val strong = listOf(txtRuleLength, txtRuleNumber, txtRuleSpecial).showPasswordRules(password, passwordTried)
+            val match = txtConfirmStatus.showPasswordMatch(password, confirm, passwordTried)
+            return match && strong
         }
 
         fun showPass() {
@@ -284,33 +260,6 @@ class SignUp : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(STATE_STEP, findViewById<ViewFlipper>(R.id.flipStepsAJS).displayedChild)
-    }
-
-    private fun EditText.groupMobileDigits() {
-        doAfterTextChanged { text ->
-            if (text == null) return@doAfterTextChanged
-            val typed = text.toString()
-            val all = typed.filter { it.isDigit() }
-            var skipped = 0
-            while (all.startsWith("63", skipped) || all.startsWith("0", skipped)) {
-                skipped += if (all[skipped] == '0') 1 else 2
-            }
-            val digits = all.drop(skipped).take(10)
-            val grouped = listOf(digits.take(3), digits.drop(3).take(3), digits.drop(6))
-                .filter { it.isNotEmpty() }
-                .joinToString(" ")
-            if (grouped == typed) return@doAfterTextChanged
-            val before = (typed.take(selectionStart.coerceAtLeast(0)).count { it.isDigit() } - skipped)
-                .coerceIn(0, digits.length)
-            text.replace(0, text.length, grouped)
-            var cursor = 0
-            var passed = 0
-            while (passed < before) {
-                if (grouped[cursor].isDigit()) passed++
-                cursor++
-            }
-            setSelection(cursor.coerceAtMost(length()))
-        }
     }
 
     companion object {

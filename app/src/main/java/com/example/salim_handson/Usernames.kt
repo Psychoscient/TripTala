@@ -47,7 +47,7 @@ fun TextView.showIfTaken(name: String, onTaken: () -> Unit) {
         }
 }
 
-fun EditText.watchUsername(status: TextView, onChange: (Boolean) -> Unit) {
+fun EditText.watchUsername(status: TextView, current: String = "", onChange: (Boolean) -> Unit) {
     val conn = FirebaseFirestore.getInstance()
     var pending: Runnable? = null
 
@@ -62,6 +62,10 @@ fun EditText.watchUsername(status: TextView, onChange: (Boolean) -> Unit) {
         onChange(false)
         if (name.isEmpty()) {
             status.showStatus(context.getString(R.string.username_rules), R.color.tt_text_secondary)
+            return@doAfterTextChanged
+        }
+        if (name == current) {
+            status.showStatus(context.getString(R.string.username_current), R.color.tt_text_secondary)
             return@doAfterTextChanged
         }
         val problem = Usernames.problem(name)

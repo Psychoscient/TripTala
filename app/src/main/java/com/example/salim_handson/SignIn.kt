@@ -92,7 +92,7 @@ class SignIn : AppCompatActivity() {
                 showMessage(message)
             }
 
-            fun signIn(email: String) {
+            fun signIn(email: String, pending: String = "") {
                 auth.signInWithEmailAndPassword(email, password)
                     .addOnSuccessListener {
                         showMessage("Signed In", success = true, length = Toast.LENGTH_SHORT)
@@ -100,7 +100,7 @@ class SignIn : AppCompatActivity() {
                     }
                     .addOnFailureListener { e ->
                         if (e is FirebaseAuthInvalidCredentialsException || e is FirebaseAuthInvalidUserException) {
-                            fail(getString(R.string.wrong_login))
+                            if (pending.isEmpty()) fail(getString(R.string.wrong_login)) else signIn(pending)
                         } else {
                             btnLogin.isEnabled = true
                             showError("sign in", e)
@@ -123,7 +123,7 @@ class SignIn : AppCompatActivity() {
                     when {
                         !found.exists() -> fail(getString(R.string.wrong_login))
                         email.isNullOrEmpty() -> fail(getString(R.string.use_google))
-                        else -> signIn(email)
+                        else -> signIn(email, found.getString("pending_email").orEmpty())
                     }
                 }
                 .addOnFailureListener { e ->

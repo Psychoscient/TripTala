@@ -30,6 +30,7 @@ class Display : AppCompatActivity() {
     private val cards = PostCards(this)
     private var listener: ListenerRegistration? = null
     private var likesListener: ListenerRegistration? = null
+    private var userListener: ListenerRegistration? = null
     private var menu: Menu? = null
     private var island: String? = null
     private var limit = PAGE
@@ -47,6 +48,7 @@ class Display : AppCompatActivity() {
         val menu = Menu(this) {
             listener?.remove()
             likesListener?.remove()
+            userListener?.remove()
         }
         this.menu = menu
         val btnMenu = findViewById<ImageButton>(R.id.btnMenuAJS)
@@ -112,11 +114,13 @@ class Display : AppCompatActivity() {
             val fallback = user.displayName?.takeIf { it.isNotBlank() } ?: "User"
             txtLoggedInName.text = fallback
             txtInitials.showAvatar(fallback, user.uid)
-            conn.collection("tbl_users").document(user.uid).get()
-                .addOnSuccessListener { profile ->
-                    val name = profile.getString("name")?.takeIf { it.isNotBlank() } ?: fallback
+            userListener = conn.collection("tbl_users").document(user.uid)
+                .addSnapshotListener { profile, _ ->
+                    val name = profile?.getString("name")?.takeIf { it.isNotBlank() }
+                        ?: return@addSnapshotListener
                     txtLoggedInName.text = name
                     txtInitials.showAvatar(name, user.uid)
+                    cards.rename(findViewById(R.id.vlayoutAJS), user.uid, name)
                 }
         } else {
             txtLoggedInName.text = ""
@@ -171,6 +175,7 @@ class Display : AppCompatActivity() {
     override fun onDestroy() {
         listener?.remove()
         likesListener?.remove()
+        userListener?.remove()
         menu?.release()
         super.onDestroy()
     }

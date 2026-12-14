@@ -57,11 +57,18 @@ service cloud.firestore {
       allow get: if true;
       allow create: if signedIn()
         && username.matches('^[a-z0-9][a-z0-9_.]{1,18}[a-z0-9_]$')
-        && request.resource.data.keys().hasOnly(['user_id', 'email'])
+        && request.resource.data.keys().hasOnly(['user_id', 'email', 'pending_email'])
+        && request.resource.data.get('pending_email', '') is string
         && request.resource.data.user_id == request.auth.uid
         && (request.resource.data.email == ''
           || request.resource.data.email == request.auth.token.email)
         && getAfter(userPath()).data.username == username;
+      allow update: if signedIn()
+        && resource.data.user_id == request.auth.uid
+        && changedOnly(['email', 'pending_email'])
+        && request.resource.data.get('pending_email', '') is string
+        && (request.resource.data.email == resource.data.email
+          || request.resource.data.email == request.auth.token.email);
       allow delete: if signedIn()
         && resource.data.user_id == request.auth.uid
         && getAfter(userPath()).data.username != username;

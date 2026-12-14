@@ -182,6 +182,24 @@
             android:textColor="@color/tt_text_primary"
             android:textSize="15sp" />
 
+        <TextView
+            android:id="@+id/txtSettingsAJS"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:drawableEnd="@drawable/ic_chevron"
+            android:drawablePadding="16dp"
+            android:drawableStart="@drawable/ic_settings"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center_vertical"
+            android:minHeight="56dp"
+            android:paddingStart="20dp"
+            android:paddingEnd="16dp"
+            android:text="@string/settings"
+            android:textColor="@color/tt_text_primary"
+            android:textSize="15sp" />
+
         <Space
             android:layout_width="match_parent"
             android:layout_height="0dp"

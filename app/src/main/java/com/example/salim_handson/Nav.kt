@@ -2,7 +2,11 @@ package com.example.salim_handson
 
 import android.app.Activity
 import android.content.Intent
+import android.util.Log
+import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 
 object Session {
@@ -17,10 +21,33 @@ fun Activity.openHome(onFailure: () -> Unit) {
     }
     FirebaseFirestore.getInstance().collection("tbl_users").document(Session.CURRENT_USER_ID).get()
         .addOnSuccessListener { profile ->
+            syncEmail(profile)
             open(if (profile.getString("username").isNullOrEmpty()) ChooseUsername::class.java else Display::class.java)
         }
         .addOnFailureListener { e ->
             showError("load your account", e)
             onFailure()
         }
+}
+
+private fun syncEmail(profile: DocumentSnapshot) {
+    val user = FirebaseAuth.getInstance().currentUser ?: return
+    val email = user.email ?: return
+    if (user.providerData.none { it.providerId == EmailAuthProvider.PROVIDER_ID }) return
+    if (!profile.exists() || profile.getString("email").equals(email, ignoreCase = true)) return
+
+    val conn = FirebaseFirestore.getInstance()
+    val batch = conn.batch()
+    batch.update(profile.reference, "email", email)
+    val username = profile.getString("username").orEmpty()
+    if (username.isNotEmpty()) {
+        batch.update(
+            conn.collection("tbl_usernames").document(username),
+            mapOf(
+                "email" to email,
+                "pending_email" to FieldValue.delete()
+            )
+        )
+    }
+    batch.commit().addOnFailureListener { Log.w("TripTala", "Couldn't save your new email", it) }
 }

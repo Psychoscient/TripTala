@@ -48,25 +48,32 @@ class PostCards(private val screen: AppCompatActivity, private val profileId: St
                 view.setOnClickListener { Profile.open(screen, userId) }
             }
         }
-        fun showAuthor(name: String) {
-            txtUsername.text = name
-            txtInitials.showAvatar(name, userId)
-        }
-
         val known = authors[userId]
         if (known != null) {
-            showAuthor(known)
+            showAuthor(template, userId, known)
         } else {
             conn.collection("tbl_users").whereEqualTo("user_id", userId).get()
                 .addOnSuccessListener { found ->
                     val name = found.documents.firstOrNull()?.getString("name")
                         ?.takeIf { it.isNotBlank() }
                     if (name != null) authors[userId] = name
-                    showAuthor(name ?: "User")
+                    showAuthor(template, userId, authors[userId] ?: "User")
                 }
         }
 
         vlayout.addView(template)
+    }
+
+    fun rename(vlayout: LinearLayout, userId: String, name: String) {
+        authors[userId] = name
+        vlayout.children
+            .filter { (it.tag as DocumentSnapshot).getString("user_id") == userId }
+            .forEach { showAuthor(it, userId, name) }
+    }
+
+    private fun showAuthor(card: View, userId: String, name: String) {
+        card.findViewById<TextView>(R.id.txtUsernameAJS).text = name
+        card.findViewById<TextView>(R.id.txtInitialsAJS).showAvatar(name, userId)
     }
 
     fun showCounts(card: View, document: DocumentSnapshot) {

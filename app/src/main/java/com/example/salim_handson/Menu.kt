@@ -56,6 +56,7 @@ class Menu(private val screen: AppCompatActivity, private val beforeSignOut: () 
 
         screen.findViewById<View>(R.id.txtMyPassAJS).setOnClickListener { openProfile(false) }
         screen.findViewById<View>(R.id.txtMyStoriesAJS).setOnClickListener { openProfile(true) }
+        screen.findViewById<View>(R.id.txtSettingsAJS).setOnClickListener { openSettings() }
         screen.findViewById<View>(R.id.txtSignOutAJS).setOnClickListener { signOut(it) }
     }
 
@@ -96,6 +97,11 @@ class Menu(private val screen: AppCompatActivity, private val beforeSignOut: () 
                 .putExtra(Profile.EXTRA_USER_ID, Session.CURRENT_USER_ID)
                 .putExtra(Profile.EXTRA_STORIES, stories)
         )
+    }
+
+    private fun openSettings() {
+        drawer.closeDrawer(panel, false)
+        screen.startActivity(Intent(screen, Settings::class.java))
     }
 
     private fun signOut(button: View) {

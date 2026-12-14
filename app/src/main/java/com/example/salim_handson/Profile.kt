@@ -3,7 +3,6 @@ package com.example.salim_handson
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -18,7 +17,6 @@ import android.widget.TextView
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
@@ -27,9 +25,7 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.MetadataChanges
-import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 import kotlin.math.roundToInt
 
 class Profile : AppCompatActivity() {
@@ -85,7 +81,7 @@ class Profile : AppCompatActivity() {
         userId = intent.getStringExtra(EXTRA_USER_ID)?.takeIf { it.isNotBlank() } ?: Session.CURRENT_USER_ID
         own = userId == Session.CURRENT_USER_ID
         cards = PostCards(this, userId)
-        stories = savedInstanceState?.getBoolean(STATE_STORIES) ?: false
+        stories = savedInstanceState?.getBoolean(STATE_STORIES) ?: intent.getBooleanExtra(EXTRA_STORIES, false)
         place = savedInstanceState?.getString(STATE_PLACE)
 
         val txtName = findViewById<TextView>(R.id.txtNameAJS)
@@ -211,7 +207,6 @@ class Profile : AppCompatActivity() {
     }
 
     private fun showStamps() {
-        val format = SimpleDateFormat("dd MMM yyyy", Locale.US)
         val stamps = history.map { name ->
             val first = posts.filter { it.getString("destination") == name }.mapNotNull { time(it) }.minOrNull()
             Stamp(name, first)
@@ -238,7 +233,7 @@ class Profile : AppCompatActivity() {
                 val index = indexes.getOrNull(column)
                 val cell = when {
                     index == null -> Space(this)
-                    index < stamps.size -> stampView(row, stamps[index], places, format, index)
+                    index < stamps.size -> stampView(row, stamps[index], places, index)
                     else -> layoutInflater.inflate(R.layout.item_stamp_add, row, false).apply {
                         setOnClickListener { startActivity(Intent(this@Profile, MainActivity::class.java)) }
                     }
@@ -262,31 +257,16 @@ class Profile : AppCompatActivity() {
         row: ViewGroup,
         stamp: Stamp,
         places: List<Destination>,
-        format: SimpleDateFormat,
         index: Int
     ): View {
         val cell = layoutInflater.inflate(R.layout.item_stamp, row, false)
-        val destination = places.find { it.place == stamp.place }
-        val ink = ContextCompat.getColor(this, destination?.ink ?: R.color.tt_text_primary)
-        val txtPlace = cell.findViewById<TextView>(R.id.txtPlaceAJS)
-        val txtProvince = cell.findViewById<TextView>(R.id.txtProvinceAJS)
-        val txtDate = cell.findViewById<TextView>(R.id.txtDateAJS)
-        val date = stamp.first?.let { format.format(it).uppercase(Locale.US) }.orEmpty()
-        val province = destination?.province.orEmpty()
-
-        txtPlace.text = stamp.place
-        txtProvince.text = province
-        txtDate.text = date
-        listOf(txtPlace, txtProvince, txtDate).forEach { it.setTextColor(ink) }
-        val outline = cell.findViewById<View>(R.id.stampLayoutAJS)
-        outline.rotation = TILTS[index % TILTS.size]
-        inkOutline(outline, 2.5f, ink)
-        inkOutline(cell.findViewById(R.id.stampInnerLayoutAJS), 1f, ink)
-        cell.contentDescription = getString(
-            R.string.stamp_description,
+        val detail = cell.showStamp(
             stamp.place,
-            listOf(province, date).filter { it.isNotEmpty() }.joinToString(", ")
+            places.find { it.place == stamp.place },
+            stamp.first?.let { stampDate(it) }.orEmpty(),
+            TILTS[index % TILTS.size]
         )
+        cell.contentDescription = getString(R.string.stamp_description, stamp.place, detail)
         cell.setOnClickListener {
             place = stamp.place
             stories = true
@@ -294,11 +274,6 @@ class Profile : AppCompatActivity() {
             showStories()
         }
         return cell
-    }
-
-    private fun inkOutline(view: View, width: Float, ink: Int) {
-        val outline = view.background.mutate() as GradientDrawable
-        outline.setStroke((width * resources.displayMetrics.density).roundToInt(), ink)
     }
 
     private fun showStories() {
@@ -334,6 +309,7 @@ class Profile : AppCompatActivity() {
 
     companion object {
         const val EXTRA_USER_ID = "user_id"
+        const val EXTRA_STORIES = "stories"
         private const val STATE_STORIES = "stories"
         private const val STATE_PLACE = "place"
         private const val COLUMNS = 3

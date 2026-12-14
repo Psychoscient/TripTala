@@ -22,6 +22,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.Query
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 class Display : AppCompatActivity() {
@@ -29,6 +30,7 @@ class Display : AppCompatActivity() {
     private val cards = PostCards(this)
     private var listener: ListenerRegistration? = null
     private var likesListener: ListenerRegistration? = null
+    private var menu: Menu? = null
     private var island: String? = null
     private var limit = PAGE
     private var failed = false
@@ -42,9 +44,17 @@ class Display : AppCompatActivity() {
         )
         setContentView(R.layout.activity_display)
 
+        val menu = Menu(this) {
+            listener?.remove()
+            likesListener?.remove()
+        }
+        this.menu = menu
+        val btnMenu = findViewById<ImageButton>(R.id.btnMenuAJS)
+        btnMenu.setOnClickListener { menu.open() }
         val scroll = findViewById<ScrollView>(R.id.scrollFeedAJS)
         val skyTop = findViewById<View>(R.id.skyTopAJS)
         val statusScrim = findViewById<View>(R.id.statusScrimAJS)
+        val headerBar = findViewById<View>(R.id.headerBarAJS)
         val btnNewPost = findViewById<ImageButton>(R.id.btnNewPostAJS)
         val density = resources.displayMetrics.density
 
@@ -53,14 +63,35 @@ class Display : AppCompatActivity() {
             scroll.setPadding(systemBars.left, 0, systemBars.right, systemBars.bottom)
             skyTop.updateLayoutParams { height = systemBars.top }
             statusScrim.updateLayoutParams { height = systemBars.top }
+            headerBar.updateLayoutParams { height = systemBars.top + (64 * density).roundToInt() }
+            menu.inset(systemBars.top, systemBars.bottom)
+            btnMenu.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                topMargin = systemBars.top + (8 * density).roundToInt()
+                leftMargin = systemBars.left + (12 * density).roundToInt()
+            }
             btnNewPost.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 topMargin = systemBars.top + (8 * density).roundToInt()
                 rightMargin = systemBars.right + (12 * density).roundToInt()
             }
             insets
         }
+        var lastY = 0
+        var headerShown = false
         scroll.setOnScrollChangeListener { _, _, y, _, _ ->
             statusScrim.visibility = if (y > 40 * density) View.VISIBLE else View.INVISIBLE
+            val moved = y - lastY
+            if (abs(moved) < 6 * density && y > 10 * density) return@setOnScrollChangeListener
+            lastY = y
+            val show = y > 180 * density && moved < 0
+            if (show == headerShown) return@setOnScrollChangeListener
+            headerShown = show
+            if (show) {
+                headerBar.visibility = View.VISIBLE
+                headerBar.animate().alpha(1f).setDuration(250).withEndAction(null)
+            } else {
+                headerBar.animate().alpha(0f).setDuration(250)
+                    .withEndAction { headerBar.visibility = View.INVISIBLE }
+            }
         }
 
         val txtLoggedInName = findViewById<TextView>(R.id.txtLoggedInNameAJS)
@@ -140,6 +171,7 @@ class Display : AppCompatActivity() {
     override fun onDestroy() {
         listener?.remove()
         likesListener?.remove()
+        menu?.release()
         super.onDestroy()
     }
 

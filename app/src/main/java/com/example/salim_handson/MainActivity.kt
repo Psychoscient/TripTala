@@ -25,7 +25,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 
 class MainActivity : AppCompatActivity() {
     private var selected: Destination? = null
-    private var stamped = emptyList<String>()
+    private var stamped: List<String>? = null
     private var original: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -100,6 +100,7 @@ class MainActivity : AppCompatActivity() {
                 "travel_history", FieldValue.arrayUnion(place)
             )
             val app = applicationContext
+            val history = stamped
             batch.commit()
                 .addOnSuccessListener {
                     app.showMessage("Post Created", success = true, length = Toast.LENGTH_SHORT)
@@ -107,6 +108,9 @@ class MainActivity : AppCompatActivity() {
                 .addOnFailureListener {
                     app.showError("post your story", it)
                 }
+            if (history != null && place !in history) {
+                NewStamp.open(this, place, history, txtUsername.text.toString(), ref.id)
+            }
             finish()
         }
 
@@ -237,7 +241,7 @@ class MainActivity : AppCompatActivity() {
         txtPlace.text = destination.place
         txtProvince.text = getString(R.string.place_sub, destination.province, destination.island)
         txtPickPlace.text = destination.place
-        val hint = if (destination.place in stamped) R.string.hint_has_stamp else R.string.hint_new_stamp
+        val hint = if (destination.place in stamped.orEmpty()) R.string.hint_has_stamp else R.string.hint_new_stamp
         txtHint.text = getString(hint, destination.place)
     }
 
@@ -263,7 +267,7 @@ class MainActivity : AppCompatActivity() {
                     getString(R.string.place_sub, destination.province, destination.island)
                 val txtStamped = row.findViewById<TextView>(R.id.txtStampedAJS)
                 txtStamped.setTextColor(ContextCompat.getColor(this, destination.ink))
-                txtStamped.visibility = if (destination.place in stamped) View.VISIBLE else View.GONE
+                txtStamped.visibility = if (destination.place in stamped.orEmpty()) View.VISIBLE else View.GONE
                 row.setOnClickListener {
                     selected = destination
                     showPlace()

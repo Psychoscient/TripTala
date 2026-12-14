@@ -5,7 +5,6 @@ import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.animation.ValueAnimator
 import android.content.Intent
-import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -195,8 +194,7 @@ class SignIn : AppCompatActivity() {
         val content = findViewById<View>(R.id.scrollSignInAJS)
         splash.isVisible = true
         content.visibility = View.INVISIBLE
-        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        setDarkStatusIcons(night != Configuration.UI_MODE_NIGHT_YES)
+        setDarkStatusIcons(true)
 
         val time = 2400L
         val ripple = PathInterpolator(0.15f, 0.6f, 0.35f, 1f)

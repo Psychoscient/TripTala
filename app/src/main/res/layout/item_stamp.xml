@@ -29,7 +29,7 @@
             android:paddingEnd="3dp"
             android:paddingBottom="7dp">
 
-            <TextView
+            <com.example.salim_handson.StampName
                 android:id="@+id/txtPlaceAJS"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

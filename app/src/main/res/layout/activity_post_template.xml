@@ -19,35 +19,29 @@
         android:paddingEnd="16dp"
         android:paddingBottom="3dp">
 
+        <TextView
+            android:id="@+id/txtPlaceAJS"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/barlow_condensed_bold"
+            android:lineSpacingMultiplier="0.8"
+            android:textAllCaps="true"
+            android:textSize="36sp"
+            tools:text="Banaue" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="bottom"
             android:orientation="horizontal">
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/txtProvinceAJS"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/txtPlaceAJS"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/barlow_condensed_bold"
-                    android:textAllCaps="true"
-                    android:textSize="36sp"
-                    tools:text="Banaue" />
-
-                <TextView
-                    android:id="@+id/txtProvinceAJS"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:textSize="12sp"
-                    tools:text="Ifugao · Luzon" />
-            </LinearLayout>
+                android:fontFamily="sans-serif-medium"
+                android:textSize="12sp"
+                tools:text="Ifugao · Luzon" />
 
             <TextView
                 android:id="@+id/txtDateAJS"

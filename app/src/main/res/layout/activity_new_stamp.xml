@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mainAJS"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/tt_ground"
+    tools:context=".NewStamp">
+
+    <LinearLayout
+        android:id="@+id/contentLayoutAJS"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <ScrollView
+            android:id="@+id/scrollStampAJS"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipChildren="false">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <View
+                        android:id="@+id/skyTopAJS"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:background="@color/tt_sky" />
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:adjustViewBounds="true"
+                            android:importantForAccessibility="no"
+                            android:scaleType="fitXY"
+                            android:src="@drawable/art_stamp_sky" />
+
+                        <ImageView
+                            android:id="@+id/imgSunAJS"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:importantForAccessibility="no"
+                            android:scaleType="fitXY"
+                            android:src="@drawable/art_stamp_sun" />
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:importantForAccessibility="no"
+                            android:scaleType="fitXY"
+                            android:src="@drawable/art_stamp_shore" />
+                    </FrameLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/passLayoutAJS"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:orientation="vertical"
+                    android:paddingStart="24dp"
+                    android:paddingEnd="24dp"
+                    android:paddingBottom="16dp">
+
+                    <com.example.salim_handson.PassLayout
+                        android:id="@+id/cardStampAJS"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clipChildren="false"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingStart="18dp"
+                            android:paddingTop="16dp"
+                            android:paddingEnd="18dp"
+                            android:paddingBottom="5dp">
+
+                            <TextView
+                                android:id="@+id/txtInitialsAJS"
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                android:background="@drawable/bg_avatar"
+                                android:gravity="center"
+                                android:importantForAccessibility="no"
+                                android:textColor="@color/tt_text_primary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/txtNameAJS"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:ellipsize="end"
+                                    android:fontFamily="@font/barlow_condensed_bold"
+                                    android:maxLines="1"
+                                    android:textAllCaps="true"
+                                    android:textColor="@color/tt_text_primary"
+                                    android:textSize="24sp"
+                                    tools:text="Anex Serrog" />
+
+                                <TextView
+                                    android:id="@+id/txtCountAJS"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:textColor="@color/tt_text_secondary"
+                                    android:textSize="12sp"
+                                    tools:text="6 places stamped" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <View
+                            android:id="@+id/viewTearAJS"
+                            android:layout_width="match_parent"
+                            android:layout_height="22dp"
+                            android:background="@drawable/bg_tear"
+                            android:layerType="software" />
+
+                        <LinearLayout
+                            android:id="@+id/stampsLayoutAJS"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:clipChildren="false"
+                            android:clipToPadding="false"
+                            android:orientation="vertical"
+                            android:paddingStart="18dp"
+                            android:paddingTop="7dp"
+                            android:paddingEnd="18dp"
+                            android:paddingBottom="22dp" />
+                    </com.example.salim_handson.PassLayout>
+
+                    <TextView
+                        android:id="@+id/txtTitleAJS"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="22dp"
+                        android:accessibilityHeading="true"
+                        android:breakStrategy="balanced"
+                        android:gravity="center"
+                        android:textColor="@color/tt_text_primary"
+                        android:textSize="24sp"
+                        android:textStyle="bold"
+                        tools:targetApi="28"
+                        tools:text="Camiguin is on your pass" />
+
+                    <TextView
+                        android:id="@+id/txtNoteAJS"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center"
+                        android:textColor="@color/tt_text_secondary"
+                        android:textSize="15sp"
+                        tools:text="Your 6th place, and your 2nd in Mindanao." />
+                </LinearLayout>
+            </FrameLayout>
+        </ScrollView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="24dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="16dp">
+
+            <Button
+                android:id="@+id/btnFeedAJS"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="56dp"
+                android:text="@string/back_to_feed"
+                android:textSize="15sp" />
+
+            <Button
+                android:id="@+id/btnPassAJS"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="52dp"
+                android:text="@string/view_your_pass"
+                android:textColor="@color/tt_text_primary"
+                android:textSize="15sp"
+                app:backgroundTint="@color/tt_surface"
+                app:strokeColor="@color/tt_outline" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <com.example.salim_handson.StampBurst
+        android:id="@+id/viewBurstAJS"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no" />
+
+    <ImageButton
+        android:id="@+id/btnBackAJS"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|end"
+        android:background="@drawable/bg_back_circle"
+        android:contentDescription="@string/close"
+        android:elevation="4dp"
+        android:src="@drawable/ic_close" />
+</FrameLayout>

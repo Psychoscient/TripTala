@@ -100,8 +100,9 @@
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/barlow_condensed_bold"
                                 android:includeFontPadding="false"
+                                android:lineSpacingMultiplier="0.8"
                                 android:textAllCaps="true"
-                                android:textSize="52sp"
+                                android:textSize="46sp"
                                 tools:text="Siargao" />
 
                             <TextView

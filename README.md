@@ -18,10 +18,12 @@ TripTala is a course project and is still being built, screen by screen.
 | Edit and delete your own stories and comments | Built |
 | Traveler profile with stamps and stories | Built |
 | Instant likes, and clear pop-up messages for results and errors | Built |
+| New-stamp moment when you post about a new place | Built |
+| Menu with your pass, your stories and sign out | Built |
 | Photos on stories | Planned |
-| New-stamp screen, menu, search and bottom bar | Planned |
+| Search and bottom bar | Planned |
 | Inbox with mentions and replies | Planned |
-| Settings and sign out | Planned |
+| Settings | Planned |
 
 ## Built with
 

@@ -193,13 +193,18 @@
     <string name="current_needed">Enter your current password</string>
     <string name="current_wrong">That\'s not your current password</string>
     <string name="inbox">Inbox</string>
-    <string name="inbox_subtitle">Replies and mentions</string>
+    <string name="inbox_subtitle">Comments, replies and mentions</string>
     <string name="inbox_loading">Loading your inbox…</string>
-    <string name="inbox_empty">Replies and mentions will show up here.</string>
+    <string name="inbox_empty">Comments, replies and mentions will show up here.</string>
     <string name="inbox_failed">Couldn\'t load your inbox.</string>
     <string name="inbox_reply">%1$s replied to your comment</string>
     <string name="inbox_comment">%1$s mentioned you in a comment</string>
     <string name="inbox_story">%1$s mentioned you in a story</string>
+    <string name="inbox_commented">%1$s commented on your story</string>
+    <plurals name="inbox_commented_others">
+        <item quantity="one">%1$s and %2$d other commented on your story</item>
+        <item quantity="other">%1$s and %2$d others commented on your story</item>
+    </plurals>
     <string name="unread">Unread</string>
     <plurals name="inbox_new">
         <item quantity="one">Inbox, %1$d new</item>

@@ -22,7 +22,7 @@ TripTala is a course project and is still being built, screen by screen.
 | Menu with your pass, your stories, settings and sign out | Built |
 | Settings: change your name, username, mobile number, email (by verification link) and password | Built |
 | Mention travelers with `@username` in stories, comments and replies | Built |
-| Inbox for replies and mentions, with an unread count | Built |
+| Inbox for comments, replies and mentions, with an unread count | Built |
 | Photos on stories | Planned |
 | Search and bottom bar | Planned |
 

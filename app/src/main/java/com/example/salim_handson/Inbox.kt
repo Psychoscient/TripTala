@@ -138,7 +138,9 @@ class Inbox : AppCompatActivity() {
 
     private fun showAuthor(row: View, item: InboxItem) {
         val userId = item.userId
+        val others = item.others
         val line = when {
+            others != null -> R.string.inbox_commented
             item.isPost -> R.string.inbox_story
             item.parentId.isNotEmpty() && item.document.mentionedIds().firstOrNull() == Session.CURRENT_USER_ID ->
                 R.string.inbox_reply
@@ -151,7 +153,11 @@ class Inbox : AppCompatActivity() {
             } else {
                 getString(R.string.at_handle, author.username)
             }
-            val title = getString(line, handle)
+            val title = if (others != null && others > 0) {
+                resources.getQuantityString(R.plurals.inbox_commented_others, others, handle, others)
+            } else {
+                getString(line, handle)
+            }
             val start = title.indexOf(handle)
             row.findViewById<TextView>(R.id.txtTitleAJS).text = SpannableString(title).apply {
                 setSpan(StyleSpan(Typeface.BOLD), start, start + handle.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)

@@ -17,7 +17,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.DocumentChange
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.MetadataChanges
@@ -32,10 +32,16 @@ class Display : AppCompatActivity() {
     private var likesListener: ListenerRegistration? = null
     private var userListener: ListenerRegistration? = null
     private var menu: Menu? = null
+    private var nav: BottomNav? = null
     private var island: String? = null
     private var limit = PAGE
     private var failed = false
     private var shownFromCache = false
+    private var search: FeedSearch? = null
+    private var searching = false
+    private var posts: List<DocumentSnapshot>? = null
+    private var fromCache = false
+    private var shownIds = emptyList<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,31 +51,77 @@ class Display : AppCompatActivity() {
         )
         setContentView(R.layout.activity_display)
 
-        val menu = Menu(this) {
-            listener?.remove()
-            likesListener?.remove()
-            userListener?.remove()
-        }
-        this.menu = menu
         val btnMenu = findViewById<ImageButton>(R.id.btnMenuAJS)
-        btnMenu.setOnClickListener { menu.open() }
+        btnMenu.setOnClickListener { menu?.open() }
         val scroll = findViewById<ScrollView>(R.id.scrollFeedAJS)
         val skyTop = findViewById<View>(R.id.skyTopAJS)
         val statusScrim = findViewById<View>(R.id.statusScrimAJS)
         val headerBar = findViewById<View>(R.id.headerBarAJS)
         val btnNewPost = findViewById<ImageButton>(R.id.btnNewPostAJS)
         val density = resources.displayMetrics.density
+        val headerLayout = findViewById<View>(R.id.headerLayoutAJS)
+        val cardCompose = findViewById<View>(R.id.cardComposeAJS)
+        val searchBar = findViewById<View>(R.id.searchLayoutAJS)
+        var topInset = 0
+        var headerShown = false
 
+        fun showHeader() {
+            headerLayout.visibility = if (searching) View.GONE else View.VISIBLE
+            cardCompose.visibility = if (searching) View.GONE else View.VISIBLE
+            skyTop.updateLayoutParams {
+                height = if (searching) topInset + (64 * density).roundToInt() else topInset
+            }
+            headerShown = searching
+            headerBar.animate().cancel()
+            headerBar.alpha = if (searching) 1f else 0f
+            headerBar.visibility = if (searching) View.VISIBLE else View.INVISIBLE
+        }
+
+        fun searchChanged() {
+            val now = search?.query.orEmpty().isNotEmpty()
+            limit = PAGE
+            if (now == searching) {
+                render()
+                return
+            }
+            searching = now
+            showHeader()
+            scroll.scrollTo(0, 0)
+            findViewById<LinearLayout>(R.id.vlayoutAJS).removeAllViews()
+            findViewById<Button>(R.id.btnLoadMoreAJS).visibility = View.GONE
+            posts = null
+            listen()
+        }
+
+        val search = FeedSearch(this) { searchChanged() }
+        this.search = search
+        val menu = Menu(this) {
+            listener?.remove()
+            likesListener?.remove()
+            userListener?.remove()
+            nav?.release()
+        }
+        this.menu = menu
+        val nav = BottomNav(this, BottomNav.Tab.FEED)
+        this.nav = nav
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.mainAJS)) { _, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            scroll.setPadding(systemBars.left, 0, systemBars.right, systemBars.bottom)
-            skyTop.updateLayoutParams { height = systemBars.top }
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            scroll.setPadding(systemBars.left, 0, systemBars.right, maxOf(systemBars.bottom, ime.bottom))
+            topInset = systemBars.top
+            skyTop.updateLayoutParams {
+                height = if (searching) topInset + (64 * density).roundToInt() else topInset
+            }
             statusScrim.updateLayoutParams { height = systemBars.top }
             headerBar.updateLayoutParams { height = systemBars.top + (64 * density).roundToInt() }
             menu.inset(systemBars.top, systemBars.bottom)
+            nav.inset(systemBars.bottom)
             btnMenu.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 topMargin = systemBars.top + (8 * density).roundToInt()
                 leftMargin = systemBars.left + (12 * density).roundToInt()
+            }
+            searchBar.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                topMargin = systemBars.top + (8 * density).roundToInt()
             }
             btnNewPost.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 topMargin = systemBars.top + (8 * density).roundToInt()
@@ -78,12 +130,15 @@ class Display : AppCompatActivity() {
             insets
         }
         var lastY = 0
-        var headerShown = false
         scroll.setOnScrollChangeListener { _, _, y, _, _ ->
             statusScrim.visibility = if (y > 40 * density) View.VISIBLE else View.INVISIBLE
             val moved = y - lastY
             if (abs(moved) < 6 * density && y > 10 * density) return@setOnScrollChangeListener
             lastY = y
+            val down = y > 40 * density && moved > 0
+            nav.collapse(down)
+            search.collapse(down)
+            if (searching) return@setOnScrollChangeListener
             val show = y > 180 * density && moved < 0
             if (show == headerShown) return@setOnScrollChangeListener
             headerShown = show
@@ -141,6 +196,7 @@ class Display : AppCompatActivity() {
                 chips.forEach { (other, otherName) -> other.isSelected = otherName == island }
                 findViewById<LinearLayout>(R.id.vlayoutAJS).removeAllViews()
                 btnLoadMore.visibility = View.GONE
+                posts = null
                 listen()
             }
         }
@@ -148,7 +204,7 @@ class Display : AppCompatActivity() {
         btnLoadMore.setOnClickListener {
             btnLoadMore.visibility = View.GONE
             limit += PAGE
-            listen()
+            if (searching) render() else listen()
         }
 
         likesListener = conn.collection("tbl_likes").whereEqualTo("user_id", Session.CURRENT_USER_ID)
@@ -177,6 +233,7 @@ class Display : AppCompatActivity() {
         likesListener?.remove()
         userListener?.remove()
         menu?.release()
+        nav?.release()
         super.onDestroy()
     }
 
@@ -197,11 +254,11 @@ class Display : AppCompatActivity() {
             query = query.whereIn("destination", places.filter { it.island == name }.map { it.place })
         }
         listener = query.orderBy("timestamp", Query.Direction.DESCENDING)
-            .limit(limit)
+            .limit(if (searching) SEARCH_LIMIT else limit)
             .addSnapshotListener(MetadataChanges.INCLUDE) { documents, error ->
                 failed = documents == null
                 if (documents == null) {
-                    if (limit > PAGE && vlayout.childCount > 0) {
+                    if (!searching && limit > PAGE && vlayout.childCount > 0) {
                         limit -= PAGE
                         btnLoadMore.visibility = View.VISIBLE
                     }
@@ -210,29 +267,45 @@ class Display : AppCompatActivity() {
                     showError("load stories", error)
                     return@addSnapshotListener
                 }
-                val fromCache = documents.metadata.isFromCache
-                val changes = documents.documentChanges
-                val sameCards = vlayout.childCount == documents.size() && fromCache == shownFromCache &&
-                    changes.all { it.type == DocumentChange.Type.MODIFIED && it.oldIndex == it.newIndex }
-                if (sameCards) {
-                    changes.forEach { cards.showCounts(vlayout.getChildAt(it.newIndex), it.document) }
-                } else {
-                    shownFromCache = fromCache
-                    vlayout.removeAllViews()
-                    documents.forEach { cards.show(vlayout, it, places) }
-                }
-                txtFeedStatus.text = when {
-                    fromCache -> getString(R.string.feed_offline)
-                    island != null -> getString(R.string.feed_empty_island, island)
-                    else -> getString(R.string.feed_empty)
-                }
-                txtFeedStatus.visibility = if (documents.isEmpty) View.VISIBLE else View.GONE
-                btnLoadMore.visibility = if (documents.size() >= limit) View.VISIBLE else View.GONE
+                posts = documents.documents
+                fromCache = documents.metadata.isFromCache
+                render()
             }
+    }
+
+    private fun render() {
+        val found = posts ?: return
+        val search = search ?: return
+        val txtFeedStatus = findViewById<TextView>(R.id.txtFeedStatusAJS)
+        val vlayout = findViewById<LinearLayout>(R.id.vlayoutAJS)
+        val btnLoadMore = findViewById<Button>(R.id.btnLoadMoreAJS)
+        val places = destinations()
+        val matches = if (searching) found.filter { search.matches(it, places) } else found
+        val shown = if (searching) matches.take(limit.toInt()) else matches
+        val ids = shown.map { it.id }
+
+        if (ids == shownIds && vlayout.childCount == ids.size && fromCache == shownFromCache) {
+            shown.forEachIndexed { index, post -> cards.showCounts(vlayout.getChildAt(index), post) }
+        } else {
+            shownIds = ids
+            shownFromCache = fromCache
+            vlayout.removeAllViews()
+            shown.forEach { cards.show(vlayout, it, places) }
+        }
+        txtFeedStatus.text = when {
+            fromCache -> getString(R.string.feed_offline)
+            searching -> getString(R.string.search_empty)
+            island != null -> getString(R.string.feed_empty_island, island)
+            else -> getString(R.string.feed_empty)
+        }
+        txtFeedStatus.visibility = if (shown.isEmpty()) View.VISIBLE else View.GONE
+        val more = if (searching) matches.size > shown.size else found.size >= limit
+        btnLoadMore.visibility = if (more) View.VISIBLE else View.GONE
     }
 
     private companion object {
         const val PAGE = 10L
+        const val SEARCH_LIMIT = 200L
         const val STATE_ISLAND = "island"
         const val STATE_LIMIT = "limit"
     }

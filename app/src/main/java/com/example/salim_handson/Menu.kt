@@ -15,7 +15,6 @@ import androidx.credentials.exceptions.ClearCredentialException
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.lifecycle.lifecycleScope
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.launch
@@ -25,9 +24,6 @@ class Menu(private val screen: AppCompatActivity, private val beforeSignOut: () 
     private val drawer = screen.findViewById<DrawerLayout>(R.id.mainAJS)
     private val panel = screen.findViewById<View>(R.id.menuLayoutAJS)
     private val listener: ListenerRegistration
-    private val inbox: InboxFeed
-    private var inboxItems = emptyList<InboxItem>()
-    private var seenAt: Long? = null
 
     init {
         roundCorners()
@@ -56,16 +52,8 @@ class Menu(private val screen: AppCompatActivity, private val beforeSignOut: () 
                     user.getString("username").orEmpty(),
                     (user.get("travel_history") as? List<*>)?.filterIsInstance<String>().orEmpty()
                 )
-                seenAt = user.getTimestamp("inbox_seen_at", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
-                    ?.toDate()?.time ?: 0L
-                showUnread()
             }
-        inbox = InboxFeed({ screen.showError("load your inbox", it) }) { items, _ ->
-            inboxItems = items
-            showUnread()
-        }
 
-        screen.findViewById<View>(R.id.txtInboxAJS).setOnClickListener { openInbox() }
         screen.findViewById<View>(R.id.txtMyPassAJS).setOnClickListener { openProfile(false) }
         screen.findViewById<View>(R.id.txtMyStoriesAJS).setOnClickListener { openProfile(true) }
         screen.findViewById<View>(R.id.txtSettingsAJS).setOnClickListener { openSettings() }
@@ -79,10 +67,7 @@ class Menu(private val screen: AppCompatActivity, private val beforeSignOut: () 
         panel.setPadding(0, 0, 0, bottom)
     }
 
-    fun release() {
-        listener.remove()
-        inbox.release()
-    }
+    fun release() = listener.remove()
 
     private fun showUser(uid: String, name: String, username: String, history: List<String>) {
         screen.findViewById<TextView>(R.id.txtMenuNameAJS).text = name
@@ -103,21 +88,6 @@ class Menu(private val screen: AppCompatActivity, private val beforeSignOut: () 
             screen.findViewById<TextView>(id).text =
                 screen.getString(R.string.island_count, island, stamped.count { it.island == island })
         }
-    }
-
-    private fun showUnread() {
-        val seen = seenAt ?: return
-        val count = inboxItems.count { it.time > seen }
-        val txtCount = screen.findViewById<TextView>(R.id.txtInboxCountAJS)
-        txtCount.text = if (count > 99) "99+" else count.toString()
-        txtCount.visibility = if (count == 0) View.GONE else View.VISIBLE
-        screen.findViewById<View>(R.id.txtInboxAJS).contentDescription =
-            if (count == 0) null else screen.resources.getQuantityString(R.plurals.inbox_new, count, count)
-    }
-
-    private fun openInbox() {
-        drawer.closeDrawer(panel, false)
-        screen.startActivity(Intent(screen, Inbox::class.java))
     }
 
     private fun openProfile(stories: Boolean) {

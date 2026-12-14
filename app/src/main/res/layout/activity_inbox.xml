@@ -12,22 +12,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:paddingStart="8dp"
+        android:paddingStart="16dp"
         android:paddingTop="8dp"
         android:paddingEnd="16dp">
-
-        <ImageButton
-            android:id="@+id/btnBackAJS"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/back"
-            android:src="@drawable/ic_back" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:minHeight="48dp"
             android:orientation="vertical"
@@ -81,4 +72,6 @@
                 android:orientation="vertical" />
         </LinearLayout>
     </ScrollView>
+
+    <include layout="@layout/layout_bottom_nav" />
 </LinearLayout>

@@ -34,6 +34,7 @@ class Profile : AppCompatActivity() {
     private var postsListener: ListenerRegistration? = null
     private var likesListener: ListenerRegistration? = null
     private lateinit var cards: PostCards
+    private var nav: BottomNav? = null
     private var userId = ""
     private var own = false
     private var history = emptyList<String>()
@@ -61,7 +62,9 @@ class Profile : AppCompatActivity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.mainAJS)) { _, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            scroll.setPadding(systemBars.left, 0, systemBars.right, systemBars.bottom)
+            val navHeight = if (own) (74 * density).roundToInt() else 0
+            scroll.setPadding(systemBars.left, 0, systemBars.right, systemBars.bottom + navHeight)
+            nav?.inset(systemBars.bottom)
             topInset = systemBars.top
             skyTop.updateLayoutParams { height = topInset }
             statusScrim.updateLayoutParams { height = topInset }
@@ -81,6 +84,12 @@ class Profile : AppCompatActivity() {
         userId = intent.getStringExtra(EXTRA_USER_ID)?.takeIf { it.isNotBlank() } ?: Session.CURRENT_USER_ID
         own = userId == Session.CURRENT_USER_ID
         cards = PostCards(this, userId)
+        if (own) {
+            btnBack.visibility = View.GONE
+            nav = BottomNav(this, BottomNav.Tab.YOU)
+        } else {
+            findViewById<View>(R.id.navLayoutAJS).visibility = View.GONE
+        }
         stories = savedInstanceState?.getBoolean(STATE_STORIES) ?: intent.getBooleanExtra(EXTRA_STORIES, false)
         place = savedInstanceState?.getString(STATE_PLACE)
 
@@ -171,6 +180,7 @@ class Profile : AppCompatActivity() {
         userListener?.remove()
         postsListener?.remove()
         likesListener?.remove()
+        nav?.release()
         super.onDestroy()
     }
 

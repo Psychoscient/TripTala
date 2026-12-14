@@ -9,7 +9,6 @@ import android.text.Spanned
 import android.text.style.StyleSpan
 import android.util.Log
 import android.view.View
-import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.SystemBarStyle
@@ -24,6 +23,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 class Inbox : AppCompatActivity() {
     private val conn = FirebaseFirestore.getInstance()
     private var feed: InboxFeed? = null
+    private var nav: BottomNav? = null
     private var items: List<InboxItem>? = null
     private var fromCache = true
     private var seenBefore: Long? = null
@@ -38,10 +38,11 @@ class Inbox : AppCompatActivity() {
         setContentView(R.layout.activity_inbox)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.mainAJS)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
+            nav?.inset(systemBars.bottom)
             insets
         }
-        findViewById<ImageButton>(R.id.btnBackAJS).setOnClickListener { finish() }
+        nav = BottomNav(this, BottomNav.Tab.INBOX)
 
         seenBefore = savedInstanceState?.getLong(STATE_SEEN, NOT_READ)?.takeIf { it != NOT_READ }
         if (seenBefore == null) {

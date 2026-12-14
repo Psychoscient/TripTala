@@ -10,7 +10,9 @@
 
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:defaultFocusHighlightEnabled="false"
+        android:focusableInTouchMode="true">
 
         <ScrollView
             android:id="@+id/scrollFeedAJS"
@@ -31,6 +33,7 @@
                     android:background="@color/tt_sky" />
 
                 <FrameLayout
+                    android:id="@+id/headerLayoutAJS"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
 
@@ -46,7 +49,7 @@
                         android:layout_width="216dp"
                         android:layout_height="90dp"
                         android:layout_gravity="center_horizontal"
-                        android:layout_marginTop="44dp"
+                        android:layout_marginTop="62dp"
                         android:contentDescription="@string/title_description"
                         android:src="@drawable/art_title_small" />
                 </FrameLayout>
@@ -199,7 +202,7 @@
 
                 <Space
                     android:layout_width="match_parent"
-                    android:layout_height="24dp" />
+                    android:layout_height="90dp" />
             </LinearLayout>
         </ScrollView>
 
@@ -222,6 +225,50 @@
             android:importantForAccessibility="no"
             android:visibility="invisible" />
 
+        <LinearLayout
+            android:id="@+id/searchLayoutAJS"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginStart="68dp"
+            android:layout_marginEnd="68dp"
+            android:elevation="6dp"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnSearchAJS"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/search"
+                android:src="@drawable/ic_search" />
+
+            <EditText
+                android:id="@+id/edtSearchAJS"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="@string/search_hint"
+                android:imeOptions="actionSearch|flagNoExtractUi"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:maxLength="40"
+                android:paddingStart="0dp"
+                android:paddingEnd="8dp"
+                android:textColor="@color/tt_text_primary"
+                android:textColorHint="@color/tt_text_secondary"
+                android:textSize="14sp" />
+
+            <ImageButton
+                android:id="@+id/btnClearSearchAJS"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/clear_search"
+                android:src="@drawable/ic_close"
+                android:visibility="gone" />
+        </LinearLayout>
+
         <ImageButton
             android:id="@+id/btnNewPostAJS"
             android:layout_width="48dp"
@@ -241,6 +288,8 @@
             android:contentDescription="@string/open_menu"
             android:elevation="6dp"
             android:src="@drawable/ic_menu" />
+
+        <include layout="@layout/layout_bottom_nav" />
     </FrameLayout>
 
     <include layout="@layout/layout_menu" />

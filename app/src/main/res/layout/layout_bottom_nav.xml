@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/navLayoutAJS"
+    android:layout_width="match_parent"
+    android:layout_height="74dp"
+    android:layout_gravity="bottom"
+    android:background="@color/tt_surface"
+    android:baselineAligned="false"
+    android:clickable="true"
+    android:elevation="12dp"
+    android:focusable="false"
+    android:orientation="horizontal">
+
+    <Space
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:id="@+id/tabFeedAJS"
+        style="@style/TripTala.NavItem">
+
+        <FrameLayout style="@style/TripTala.NavPill">
+
+            <ImageView
+                style="@style/TripTala.NavIcon"
+                android:src="@drawable/ic_nav_home" />
+        </FrameLayout>
+
+        <TextView
+            style="@style/TripTala.NavLabel"
+            android:text="@string/nav_feed" />
+    </LinearLayout>
+
+    <Space
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_weight="2" />
+
+    <LinearLayout
+        android:id="@+id/tabInboxAJS"
+        style="@style/TripTala.NavItem">
+
+        <FrameLayout style="@style/TripTala.NavPill">
+
+            <ImageView
+                style="@style/TripTala.NavIcon"
+                android:src="@drawable/ic_nav_inbox" />
+
+            <TextView
+                android:id="@+id/txtNavBadgeAJS"
+                android:layout_width="wrap_content"
+                android:layout_height="16dp"
+                android:layout_marginStart="34dp"
+                android:background="@drawable/bg_badge"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:includeFontPadding="false"
+                android:minWidth="16dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:textColor="@color/white"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="3" />
+        </FrameLayout>
+
+        <TextView
+            style="@style/TripTala.NavLabel"
+            android:text="@string/inbox" />
+    </LinearLayout>
+
+    <Space
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_weight="2" />
+
+    <LinearLayout
+        android:id="@+id/tabYouAJS"
+        style="@style/TripTala.NavItem">
+
+        <FrameLayout style="@style/TripTala.NavPill">
+
+            <ImageView
+                style="@style/TripTala.NavIcon"
+                android:src="@drawable/ic_nav_you" />
+        </FrameLayout>
+
+        <TextView
+            style="@style/TripTala.NavLabel"
+            android:text="@string/nav_you" />
+    </LinearLayout>
+
+    <Space
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+</LinearLayout>

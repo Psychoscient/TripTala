@@ -205,6 +205,12 @@
         <item quantity="one">%1$s and %2$d other commented on your story</item>
         <item quantity="other">%1$s and %2$d others commented on your story</item>
     </plurals>
+    <string name="nav_feed">Feed</string>
+    <string name="nav_you">You</string>
+    <string name="search">Search</string>
+    <string name="search_hint">Search places or travelers</string>
+    <string name="search_empty">No stories match that search.</string>
+    <string name="clear_search">Clear search</string>
     <string name="unread">Unread</string>
     <plurals name="inbox_new">
         <item quantity="one">Inbox, %1$d new</item>

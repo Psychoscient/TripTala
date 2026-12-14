@@ -439,4 +439,6 @@
         android:contentDescription="@string/back"
         android:elevation="4dp"
         android:src="@drawable/ic_back" />
+
+    <include layout="@layout/layout_bottom_nav" />
 </FrameLayout>

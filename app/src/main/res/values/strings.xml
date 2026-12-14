@@ -192,6 +192,19 @@
     <string name="hide_current">Hide current password</string>
     <string name="current_needed">Enter your current password</string>
     <string name="current_wrong">That\'s not your current password</string>
+    <string name="inbox">Inbox</string>
+    <string name="inbox_subtitle">Replies and mentions</string>
+    <string name="inbox_loading">Loading your inbox…</string>
+    <string name="inbox_empty">Replies and mentions will show up here.</string>
+    <string name="inbox_failed">Couldn\'t load your inbox.</string>
+    <string name="inbox_reply">%1$s replied to your comment</string>
+    <string name="inbox_comment">%1$s mentioned you in a comment</string>
+    <string name="inbox_story">%1$s mentioned you in a story</string>
+    <string name="unread">Unread</string>
+    <plurals name="inbox_new">
+        <item quantity="one">Inbox, %1$d new</item>
+        <item quantity="other">Inbox, %1$d new</item>
+    </plurals>
     <plurals name="places_on_pass">
         <item quantity="one">%1$d place stamped</item>
         <item quantity="other">%1$d places stamped</item>

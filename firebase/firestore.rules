@@ -22,9 +22,13 @@ service cloud.firestore {
     function postPath(postId) {
       return /databases/$(database)/documents/tbl_posts/$(postId);
     }
+    function fitsLimit() {
+      return request.resource.data.content is string
+        && request.resource.data.content.size() <= 500;
+    }
     function editsText() {
       return changedOnly(['content', 'mentions', 'mentioned_ids', 'edited_at'])
-        && request.resource.data.content is string
+        && fitsLimit()
         && request.resource.data.content.size() > 0
         && request.resource.data.edited_at == request.time;
     }
@@ -80,7 +84,8 @@ service cloud.firestore {
         && request.resource.data.post_id == postId
         && request.resource.data.user_id == request.auth.uid
         && request.resource.data.likes_count == 0
-        && request.resource.data.comments_count == 0;
+        && request.resource.data.comments_count == 0
+        && fitsLimit();
       allow update: if signedIn() && (
         (changedOnly(['likes_count'])
           && request.resource.data.likes_count == resource.data.likes_count + 1
@@ -106,6 +111,7 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.comment_id == commentId
         && request.resource.data.user_id == request.auth.uid
+        && fitsLimit()
         && exists(/databases/$(database)/documents/tbl_posts/$(request.resource.data.post_id))
         && (request.resource.data.parent_id == ''
           || (get(commentPath(request.resource.data.parent_id)).data.post_id == request.resource.data.post_id

@@ -23,6 +23,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnLayout
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.core.view.updatePaddingRelative
@@ -56,6 +57,7 @@ class PostDetails : AppCompatActivity() {
     private var deletingStory = false
     private val deleting = mutableSetOf<String>()
     private var sentId: String? = null
+    private var targetId: String? = null
     private var liked = false
     private var likes = 0
     private var authorId: String? = null
@@ -112,6 +114,10 @@ class PostDetails : AppCompatActivity() {
             replyTo = null
         }
         showReplying()
+        if (savedInstanceState == null) {
+            intent.getStringExtra(EXTRA_THREAD_ID)?.let { openThreads.add(it) }
+            targetId = intent.getStringExtra(EXTRA_COMMENT_ID)
+        }
 
         fun status(message: Int) {
             card.visibility = View.GONE
@@ -180,6 +186,7 @@ class PostDetails : AppCompatActivity() {
                     if (found.metadata.isFromCache) R.string.feed_offline else R.string.comments_empty
                 )
                 txtCommentsStatus.visibility = if (shown.isEmpty()) View.VISIBLE else View.GONE
+                if (!found.metadata.isFromCache) showTarget()
             }
 
         txtLikes.setOnClickListener {
@@ -434,6 +441,15 @@ class PostDetails : AppCompatActivity() {
         }
     }
 
+    private fun showTarget() {
+        val id = targetId ?: return
+        targetId = null
+        val target = findViewById<LinearLayout>(R.id.commentsLayoutAJS).findViewWithTag<View>(id) ?: return
+        target.doOnLayout {
+            target.post { target.requestRectangleOnScreen(Rect(0, 0, target.width, target.height)) }
+        }
+    }
+
     private fun commentView(thread: ViewGroup, comment: QueryDocumentSnapshot, threadId: String, isReply: Boolean): View {
         val item = layoutInflater.inflate(R.layout.item_comment, thread, false)
         val txtUsername = item.findViewById<TextView>(R.id.txtUsernameAJS)
@@ -660,6 +676,8 @@ class PostDetails : AppCompatActivity() {
 
     companion object {
         const val EXTRA_POST_ID = "post_id"
+        const val EXTRA_COMMENT_ID = "comment_id"
+        const val EXTRA_THREAD_ID = "thread_id"
         private const val STATE_OPEN = "open_threads"
         private const val STATE_REPLY_PARENT = "reply_parent"
         private const val STATE_REPLY_NAME = "reply_name"

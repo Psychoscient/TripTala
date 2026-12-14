@@ -396,7 +396,8 @@ class SignIn : AppCompatActivity() {
                         "profile_picture" to (user.photoUrl?.toString() ?: ""),
                         "travel_history" to emptyList<String>(),
                         "email" to (user.email ?: ""),
-                        "contact" to ""
+                        "contact" to "",
+                        "role" to "User"
                     )
                 )
             }

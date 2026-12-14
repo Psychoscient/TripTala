@@ -78,7 +78,8 @@ class ChooseUsername : AppCompatActivity() {
                                 "cover_photo" to "",
                                 "travel_history" to emptyList<String>(),
                                 "email" to user.email.orEmpty(),
-                                "contact" to ""
+                                "contact" to "",
+                                "role" to "User"
                             )
                         )
                     }

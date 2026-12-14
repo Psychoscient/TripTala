@@ -198,7 +198,8 @@ class SignUp : AppCompatActivity() {
                             "cover_photo" to "",
                             "travel_history" to emptyList<String>(),
                             "email" to email,
-                            "contact" to contact
+                            "contact" to contact,
+                            "role" to "User"
                         )
                     )
                     batch.set(

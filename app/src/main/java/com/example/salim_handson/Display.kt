@@ -174,6 +174,7 @@ class Display : AppCompatActivity() {
                 .addSnapshotListener { profile, _ ->
                     val name = profile?.getString("name")?.takeIf { it.isNotBlank() }
                         ?: return@addSnapshotListener
+                    profile.rememberPhoto()
                     txtLoggedInName.text = name
                     txtInitials.showAvatar(name, user.uid)
                     cards.rename(findViewById(R.id.vlayoutAJS), user.uid, name)

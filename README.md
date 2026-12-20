@@ -28,7 +28,8 @@ TripTala is a course project and is still being built, screen by screen.
 | App icon | Built |
 | Edit profile and menu buttons on your own profile | Built |
 | Photos on stories, shown as postcards on the feed and story page | Built |
-| Profile picture and cover photo | Planned |
+| Profile picture (add, change or remove it in Settings, shown on every avatar) | Built |
+| Cover photo | Planned |
 
 ## Built with
 

@@ -176,6 +176,7 @@ class Inbox : AppCompatActivity() {
         conn.collection("tbl_users").whereEqualTo("user_id", userId).get()
             .addOnSuccessListener { found ->
                 val profile = found.documents.firstOrNull()
+                profile?.rememberPhoto()
                 val name = profile?.getString("name")?.takeIf { it.isNotBlank() }
                 val author = Author(name ?: "User", profile?.getString("username").orEmpty())
                 if (name != null) authors[userId] = author

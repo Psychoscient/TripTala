@@ -192,6 +192,10 @@
     <string name="email_link_sent">We sent a link to %1$s. Open it, then sign in again.</string>
     <string name="done">Done</string>
     <string name="add_mobile">Add your number</string>
+    <string name="profile_photo">Profile photo</string>
+    <string name="photo_uploading">Uploading…</string>
+    <string name="photo_updated">Profile photo updated</string>
+    <string name="photo_removed">Profile photo removed</string>
     <string name="mobile_format">+63 %1$s</string>
     <string name="username_current">Your current username</string>
     <string name="username_note">People use it to mention you, and you can sign in with it.</string>

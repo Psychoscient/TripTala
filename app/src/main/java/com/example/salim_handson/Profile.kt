@@ -138,6 +138,7 @@ class Profile : AppCompatActivity() {
                 }
                 val user = found.documents.firstOrNull()
                 if (user == null && found.metadata.isFromCache) return@addSnapshotListener
+                user?.rememberPhoto()
                 showName(user?.getString("name")?.takeIf { it.isNotBlank() } ?: fallback)
                 val username = user?.getString("username").orEmpty()
                 txtHandle.text = getString(R.string.at_handle, username)

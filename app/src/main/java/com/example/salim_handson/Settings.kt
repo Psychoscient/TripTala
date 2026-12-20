@@ -1,6 +1,7 @@
 package com.example.salim_handson
 
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
@@ -11,10 +12,12 @@ import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
+import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -42,6 +45,8 @@ class Settings : AppCompatActivity() {
     private var name = ""
     private var username = ""
     private var contact = ""
+    private var photo = ""
+    private var uploading = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,6 +72,7 @@ class Settings : AppCompatActivity() {
         val usernameLayout = findViewById<View>(R.id.usernameLayoutAJS)
         val contactLayout = findViewById<View>(R.id.contactLayoutAJS)
         val passwordLayout = findViewById<View>(R.id.passwordLayoutAJS)
+        val photoLayout = findViewById<View>(R.id.photoLayoutAJS)
 
         findViewById<View>(R.id.cardAccountAJS).clipToOutline = true
         val emailLayout = findViewById<View>(R.id.emailLayoutAJS)
@@ -77,7 +83,9 @@ class Settings : AppCompatActivity() {
             emailLayout.background = null
             emailLayout.isClickable = false
         }
-        val profileRows = listOfNotNull(nameLayout, usernameLayout, contactLayout, emailLayout.takeIf { hasPassword })
+        val profileRows = listOfNotNull(
+            photoLayout, nameLayout, usernameLayout, contactLayout, emailLayout.takeIf { hasPassword }
+        )
         profileRows.forEach { it.isEnabled = false }
 
         listener = conn.collection("tbl_users").document(user.uid)
@@ -89,10 +97,32 @@ class Settings : AppCompatActivity() {
                 name = profile.getString("name").orEmpty()
                 username = profile.getString("username").orEmpty()
                 contact = profile.getString("contact").orEmpty()
+                photo = profile.getString("profile_picture").orEmpty()
+                profile.rememberPhoto()
                 showProfile()
                 profileRows.forEach { it.isEnabled = profile.exists() }
             }
 
+        val photoPicker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            if (uri != null) changePhoto(user.uid, uri)
+        }
+        photoLayout.setOnClickListener {
+            when {
+                uploading -> Unit
+                photo.isEmpty() -> photoPicker.launch("image/*")
+                else -> PopupMenu(this, it).apply {
+                    menu.add(R.string.change_photo).setOnMenuItemClickListener {
+                        photoPicker.launch("image/*")
+                        true
+                    }
+                    menu.add(R.string.remove_photo).setOnMenuItemClickListener {
+                        removePhoto(user.uid)
+                        true
+                    }
+                    show()
+                }
+            }
+        }
         nameLayout.setOnClickListener { editName(user.uid) }
         usernameLayout.setOnClickListener { editUsername(user, hasPassword) }
         contactLayout.setOnClickListener { editContact(user.uid) }
@@ -107,6 +137,14 @@ class Settings : AppCompatActivity() {
     }
 
     private fun showProfile() {
+        findViewById<TextView>(R.id.txtInitialsAJS).showAvatar(name.ifEmpty { username.ifEmpty { "User" } }, Session.CURRENT_USER_ID)
+        findViewById<TextView>(R.id.txtPhotoAJS).setText(
+            when {
+                uploading -> R.string.photo_uploading
+                photo.isEmpty() -> R.string.add_photo
+                else -> R.string.change_photo
+            }
+        )
         findViewById<TextView>(R.id.txtNameAJS).text = name
         findViewById<TextView>(R.id.txtHandleAJS).text = getString(R.string.at_handle, username)
         val digits = contact.removePrefix("+63")
@@ -140,6 +178,60 @@ class Settings : AppCompatActivity() {
             if (action == EditorInfo.IME_ACTION_DONE && button.isEnabled) button.performClick()
             action == EditorInfo.IME_ACTION_DONE
         }
+    }
+
+    private fun removePhoto(uid: String) {
+        val app = applicationContext
+        conn.collection("tbl_users").document(uid).update("profile_picture", "")
+            .addOnSuccessListener {
+                rememberPhoto(uid, "")
+                app.showMessage(app.getString(R.string.photo_removed), success = true, length = Toast.LENGTH_SHORT)
+            }
+            .addOnFailureListener { app.showError("remove your photo", it) }
+    }
+
+    private fun changePhoto(uid: String, uri: Uri) {
+        val type = contentResolver.getType(uri)
+        if (type == null || !type.startsWith("image/")) {
+            showMessage(getString(R.string.photo_invalid), length = Toast.LENGTH_SHORT)
+            return
+        }
+        val app = applicationContext
+        uploading = true
+        showProfile()
+        fun finished() {
+            uploading = false
+            if (!isDestroyed) showProfile()
+        }
+        prepareImage(
+            uri,
+            onDone = { bytes ->
+                uploadImage(
+                    bytes,
+                    onDone = { url ->
+                        val avatar = url.replace("/upload/", "/upload/c_fill,g_face,w_256,h_256/")
+                        conn.collection("tbl_users").document(uid).update("profile_picture", avatar)
+                            .addOnSuccessListener {
+                                rememberPhoto(uid, avatar)
+                                app.showMessage(app.getString(R.string.photo_updated), success = true, length = Toast.LENGTH_SHORT)
+                                finished()
+                            }
+                            .addOnFailureListener {
+                                app.showError("save your photo", it)
+                                finished()
+                            }
+                    },
+                    onFail = {
+                        app.showError("upload your photo", it)
+                        finished()
+                    }
+                )
+            },
+            onFail = {
+                app.showError("prepare your photo", it)
+                finished()
+            }
+        )
     }
 
     private fun update(uid: String, field: String, value: String, action: String) {

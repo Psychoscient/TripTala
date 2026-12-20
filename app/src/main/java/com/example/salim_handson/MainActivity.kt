@@ -177,6 +177,7 @@ class MainActivity : AppCompatActivity() {
             txtInitials.showAvatar(fallback, user.uid)
             conn.collection("tbl_users").document(user.uid).get()
                 .addOnSuccessListener { profile ->
+                    profile.rememberPhoto()
                     val name = profile.getString("name")?.takeIf { it.isNotBlank() } ?: fallback
                     txtUsername.text = name
                     txtInitials.showAvatar(name, user.uid)

@@ -50,6 +50,7 @@ class Menu(
                     screen.showError("load your menu", error)
                     return@addSnapshotListener
                 }
+                user.rememberPhoto()
                 showUser(
                     uid,
                     user.getString("name")?.takeIf { it.isNotBlank() } ?: fallback,

@@ -64,6 +64,7 @@ class PostCards(private val screen: AppCompatActivity, private val profileId: St
         } else {
             conn.collection("tbl_users").whereEqualTo("user_id", userId).get()
                 .addOnSuccessListener { found ->
+                    found.documents.firstOrNull()?.rememberPhoto()
                     val name = found.documents.firstOrNull()?.getString("name")
                         ?.takeIf { it.isNotBlank() }
                     if (name != null) authors[userId] = name

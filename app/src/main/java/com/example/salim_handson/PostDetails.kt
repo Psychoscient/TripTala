@@ -308,6 +308,7 @@ class PostDetails : AppCompatActivity() {
         conn.collection("tbl_users").whereEqualTo("user_id", userId).get()
             .addOnSuccessListener { found ->
                 if (found.isEmpty && found.metadata.isFromCache) authorId = null
+                found.documents.firstOrNull()?.rememberPhoto()
                 val name = found.documents.firstOrNull()?.getString("name")?.takeIf { it.isNotBlank() } ?: "User"
                 txtUsername.text = name
                 txtInitials.showAvatar(name, userId)
@@ -322,6 +323,7 @@ class PostDetails : AppCompatActivity() {
         txtMyInitials.showAvatar(fallback, user.uid)
         conn.collection("tbl_users").document(user.uid).get()
             .addOnSuccessListener { profile ->
+                profile.rememberPhoto()
                 val name = profile.getString("name")?.takeIf { it.isNotBlank() } ?: fallback
                 txtMyInitials.showAvatar(name, user.uid)
             }
@@ -524,6 +526,7 @@ class PostDetails : AppCompatActivity() {
             conn.collection("tbl_users").whereEqualTo("user_id", userId).get()
                 .addOnSuccessListener { found ->
                     val profile = found.documents.firstOrNull()
+                    profile?.rememberPhoto()
                     val name = profile?.getString("name")?.takeIf { it.isNotBlank() }
                     if (name != null) authors[userId] = Author(name, profile.getString("username").orEmpty())
                     showName(name ?: "User")

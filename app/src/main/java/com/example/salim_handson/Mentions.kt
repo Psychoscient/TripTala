@@ -111,6 +111,7 @@ class Mentions(private val input: EditText, private val list: LinearLayout) {
             if (userId.isEmpty() || username.isEmpty() || userId == Session.CURRENT_USER_ID) return@forEach
             val name = user.getString("name")?.takeIf { it.isNotBlank() } ?: username
             val row = LayoutInflater.from(list.context).inflate(R.layout.item_mention, list, false)
+            user.rememberPhoto()
             row.findViewById<TextView>(R.id.txtInitialsAJS).showAvatar(name, userId)
             row.findViewById<TextView>(R.id.txtUsernameAJS).text = name
             row.findViewById<TextView>(R.id.txtHandleAJS).text = list.context.getString(R.string.at_handle, username)

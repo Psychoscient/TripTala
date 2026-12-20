@@ -49,7 +49,7 @@ fun View.showStamp(place: String, destination: Destination?, date: String, tilt:
     return listOf(province, date).filter { it.isNotEmpty() }.joinToString(", ")
 }
 
-private fun View.inkOutline(width: Float, ink: Int) {
+fun View.inkOutline(width: Float, ink: Int) {
     val outline = background.mutate() as GradientDrawable
     outline.setStroke((width * resources.displayMetrics.density).roundToInt(), ink)
 }

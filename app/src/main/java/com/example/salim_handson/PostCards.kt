@@ -2,11 +2,13 @@ package com.example.salim_handson
 
 import android.content.Intent
 import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
+import com.bumptech.glide.Glide
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 
@@ -16,7 +18,9 @@ class PostCards(private val screen: AppCompatActivity, private val profileId: St
     private val liked = mutableSetOf<String>()
 
     fun show(vlayout: LinearLayout, document: DocumentSnapshot, places: List<Destination>) {
-        val template = screen.layoutInflater.inflate(R.layout.activity_post_template, vlayout, false)
+        val photo = document.getString("image_url")?.takeIf { it.isNotEmpty() }
+        val layout = if (photo == null) R.layout.activity_post_template else R.layout.item_post_photo
+        val template = screen.layoutInflater.inflate(layout, vlayout, false)
         val txtPlace = template.findViewById<TextView>(R.id.txtPlaceAJS)
         val txtProvince = template.findViewById<TextView>(R.id.txtProvinceAJS)
         val txtUsername = template.findViewById<TextView>(R.id.txtUsernameAJS)
@@ -29,6 +33,12 @@ class PostCards(private val screen: AppCompatActivity, private val profileId: St
         txtPlace.setTextColor(ink)
         txtProvince.text = destination?.let { screen.getString(R.string.place_sub, it.province, it.island) }.orEmpty()
         txtProvince.setTextColor(ink)
+
+        if (photo != null) {
+            Glide.with(screen).load(photo).centerCrop().into(template.findViewById<ImageView>(R.id.imgPostAJS))
+            template.findViewById<View>(R.id.stampLayoutAJS).inkOutline(2.5f, ink)
+            template.findViewById<View>(R.id.stampInnerLayoutAJS).inkOutline(1f, ink)
+        }
 
         showCounts(template, document)
         template.findViewById<View>(R.id.txtLikesAJS).setOnClickListener {
@@ -79,7 +89,9 @@ class PostCards(private val screen: AppCompatActivity, private val profileId: St
     fun showCounts(card: View, document: DocumentSnapshot) {
         card.tag = document
         showHeart(card)
-        card.findViewById<TextView>(R.id.txtContentAJS).showMentions(document, profileId)
+        val txtContent = card.findViewById<TextView>(R.id.txtContentAJS)
+        txtContent.showMentions(document, profileId)
+        txtContent.visibility = if (document.getString("content").isNullOrBlank()) View.GONE else View.VISIBLE
         val txtComments = card.findViewById<TextView>(R.id.txtCommentsAJS)
         val comments = document.getLong("comments_count")?.toInt() ?: 0
         txtComments.text = comments.toString()

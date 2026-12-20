@@ -1,22 +1,27 @@
 package com.example.salim_handson
 
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.widget.doAfterTextChanged
+import com.bumptech.glide.Glide
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.firebase.auth.FirebaseAuth
@@ -28,6 +33,7 @@ class MainActivity : AppCompatActivity() {
     private var stamped: List<String>? = null
     private var original: String? = null
     private var originalMentions = emptyMap<String, String>()
+    private var selectedImage: Uri? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,6 +63,50 @@ class MainActivity : AppCompatActivity() {
         val txtCount = findViewById<TextView>(R.id.txtCountAJS)
         val max = resources.getInteger(R.integer.post_max_length)
         val mentions = Mentions(edtPost, findViewById(R.id.mentionsLayoutAJS))
+        val btnSelectImage = findViewById<View>(R.id.btnSelectImageAJS)
+        val txtSelectImage = findViewById<TextView>(R.id.txtSelectImageAJS)
+        val photoLayout = findViewById<View>(R.id.photoLayoutAJS)
+        val stampPlace = findViewById<View>(R.id.stampPlaceAJS)
+        val card = findViewById<PassLayout>(R.id.cardPostAJS)
+        val body = findViewById<View>(R.id.cardBodyAJS)
+        val airmail = findViewById<View>(R.id.viewAirmailAJS)
+        val tear = findViewById<View>(R.id.viewTearAJS)
+        val density = resources.displayMetrics.density
+        val imgPreview = findViewById<ImageView>(R.id.imgPreviewAJS)
+        val btnRemoveImage = findViewById<ImageButton>(R.id.btnRemoveImageAJS)
+
+        fun showImage() {
+            val uri = selectedImage
+            val photo = uri != null
+            card.postcard = photo
+            airmail.visibility = if (photo) View.VISIBLE else View.GONE
+            tear.visibility = if (photo) View.GONE else View.VISIBLE
+            placeLayout.visibility = if (photo) View.GONE else View.VISIBLE
+            photoLayout.visibility = if (photo) View.VISIBLE else View.GONE
+            val side = ((if (photo) 10 else 16) * density).toInt()
+            body.setPadding(side, side, side, ((if (photo) 10 else 5) * density).toInt())
+            if (uri == null) {
+                imgPreview.setImageDrawable(null)
+                txtSelectImage.setText(R.string.add_photo)
+            } else {
+                Glide.with(this).load(uri).centerCrop().into(imgPreview)
+                txtSelectImage.setText(R.string.change_photo)
+            }
+        }
+
+        val imagePicker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            if (uri != null) {
+                selectedImage = uri
+                showImage()
+            }
+        }
+        selectedImage = savedInstanceState?.getString(STATE_IMAGE)?.let { Uri.parse(it) }
+        showImage()
+        btnSelectImage.setOnClickListener { imagePicker.launch("image/*") }
+        btnRemoveImage.setOnClickListener {
+            selectedImage = null
+            showImage()
+        }
 
         txtCount.text = getString(R.string.char_count, edtPost.length(), max)
         edtPost.doAfterTextChanged {
@@ -74,6 +124,9 @@ class MainActivity : AppCompatActivity() {
             placeLayout.isEnabled = !value
             pickPlaceLayout.isEnabled = !value
             edtPost.isEnabled = !value
+            btnSelectImage.isEnabled = !value
+            btnRemoveImage.isEnabled = !value
+            stampPlace.isEnabled = !value
         }
 
         fun fail(message: String) {
@@ -135,12 +188,14 @@ class MainActivity : AppCompatActivity() {
         if (postId == null) {
             placeLayout.setOnClickListener { pickPlace(places) }
             pickPlaceLayout.setOnClickListener { pickPlace(places) }
+            stampPlace.setOnClickListener { pickPlace(places) }
         } else {
             findViewById<TextView>(R.id.txtTitleAJS).setText(R.string.edit_story)
             findViewById<ImageButton>(R.id.btnBackAJS).contentDescription = getString(R.string.close_edit)
             btnPost.setText(R.string.save)
             placeLayout.isFocusable = false
             pickPlaceLayout.visibility = View.GONE
+            findViewById<View>(R.id.actionsLayoutAJS).visibility = View.GONE
             findViewById<View>(R.id.txtHintAJS).visibility = View.GONE
             busy(true)
 
@@ -207,8 +262,11 @@ class MainActivity : AppCompatActivity() {
                 fail("Please sign in first")
                 return@setOnClickListener
             }
-            if (post.isEmpty()) {
-                showMessage("Enter a post", length = Toast.LENGTH_SHORT)
+            if (post.isEmpty() && (postId != null || selectedImage == null)) {
+                showMessage(
+                    if (postId != null) "Enter a post" else "Enter a post or select an image",
+                    length = Toast.LENGTH_SHORT
+                )
                 return@setOnClickListener
             }
             if (postId != null) {
@@ -221,8 +279,40 @@ class MainActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            val uri = selectedImage
+            if (uri != null) {
+                val type = contentResolver.getType(uri)
+                if (type == null || !type.startsWith("image/")) {
+                    showMessage(getString(R.string.photo_invalid), length = Toast.LENGTH_SHORT)
+                    return@setOnClickListener
+                }
+            }
+
             busy(true)
-            mentions.resolve(post) { savePost(post, author.uid, null, place.place, it) }
+            mentions.resolve(post) { mentioned ->
+                if (uri == null) {
+                    savePost(post, author.uid, null, place.place, mentioned)
+                    return@resolve
+                }
+                val app = applicationContext
+                prepareImage(
+                    uri,
+                    onDone = { bytes ->
+                        uploadImage(
+                            bytes,
+                            onDone = { url -> savePost(post, author.uid, url, place.place, mentioned) },
+                            onFail = {
+                                busy(false)
+                                app.showError("upload your photo", it)
+                            }
+                        )
+                    },
+                    onFail = {
+                        busy(false)
+                        app.showError("prepare your photo", it)
+                    }
+                )
+            }
         }
     }
 
@@ -230,6 +320,7 @@ class MainActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
         outState.putString(STATE_PLACE, selected?.place)
         outState.putString(STATE_ORIGINAL, original)
+        outState.putString(STATE_IMAGE, selectedImage?.toString())
     }
 
     private fun showPlace() {
@@ -237,10 +328,16 @@ class MainActivity : AppCompatActivity() {
         val txtProvince = findViewById<TextView>(R.id.txtProvinceAJS)
         val txtPickPlace = findViewById<TextView>(R.id.txtPickPlaceAJS)
         val txtHint = findViewById<TextView>(R.id.txtHintAJS)
+        val txtStampPlace = findViewById<TextView>(R.id.txtStampPlaceAJS)
         val destination = selected
         val ink = ContextCompat.getColor(this, destination?.ink ?: R.color.tt_text_secondary)
         txtPlace.setTextColor(ink)
         txtProvince.setTextColor(ink)
+        txtStampPlace.setTextColor(ink)
+        val density = resources.displayMetrics.density
+        (findViewById<View>(R.id.stampPlaceAJS).background.mutate() as GradientDrawable)
+            .setStroke((2 * density).toInt(), ink, 6 * density, 4 * density)
+        txtStampPlace.text = destination?.place ?: getString(R.string.where_to)
         if (destination == null) {
             txtPlace.setText(R.string.where_to)
             txtProvince.setText(R.string.pick_destination_prompt)
@@ -304,5 +401,6 @@ class MainActivity : AppCompatActivity() {
         const val EXTRA_POST_ID = "post_id"
         private const val STATE_PLACE = "place"
         private const val STATE_ORIGINAL = "original"
+        private const val STATE_IMAGE = "image"
     }
 }

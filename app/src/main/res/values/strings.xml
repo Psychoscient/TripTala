@@ -1,5 +1,7 @@
 <resources>
     <string name="app_name">TripTala</string>
+    <string name="cloudinary_cloud_name" translatable="false">cgks5bun</string>
+    <string name="cloudinary_upload_preset" translatable="false">triptala_posts</string>
     <string name="logo_description">TripTala logo</string>
     <string name="sign_in_title">Sign in</string>
     <string name="sign_up_title">Create your account</string>
@@ -82,6 +84,12 @@
     <string name="where_to">Where to?</string>
     <string name="pick_destination_prompt">Tap to pick a destination</string>
     <string name="pick_place">Pick a place</string>
+    <string name="add_photo">Add photo</string>
+    <string name="change_photo">Change photo</string>
+    <string name="remove_photo">Remove photo</string>
+    <string name="photo_preview">Selected story photo</string>
+    <string name="story_photo">Story photo</string>
+    <string name="photo_invalid">Please select a valid image</string>
     <string name="search_places">Search a place or province</string>
     <string name="no_place_match">No destination matches. Try the province name.</string>
     <string name="stamped">Stamped</string>

@@ -17,6 +17,9 @@ import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import com.google.firebase.firestore.FirebaseFirestoreException
+import java.net.ConnectException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 
 private var current: Toast? = null
 
@@ -46,7 +49,11 @@ fun Context.showError(action: String, error: Exception?) {
 }
 
 private fun reason(error: Exception?): String = when (error) {
-    is FirebaseNetworkException -> OFFLINE
+    is FirebaseNetworkException,
+    is UnknownHostException,
+    is ConnectException,
+    is SocketTimeoutException -> OFFLINE
+    is UploadRejected -> "The photo was refused. Try a smaller one."
     is FirebaseTooManyRequestsException -> "Too many tries. Wait a moment."
     is FirebaseAuthWeakPasswordException -> "Use a stronger password."
     is FirebaseAuthInvalidCredentialsException -> "Check your details and try again."

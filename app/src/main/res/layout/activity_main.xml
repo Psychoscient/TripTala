@@ -77,7 +77,14 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
+                <com.example.salim_handson.AirmailStripe
+                    android:id="@+id/viewAirmailAJS"
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp"
+                    android:visibility="gone" />
+
                 <LinearLayout
+                    android:id="@+id/cardBodyAJS"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
@@ -85,6 +92,57 @@
                     android:paddingTop="16dp"
                     android:paddingEnd="16dp"
                     android:paddingBottom="5dp">
+
+                    <FrameLayout
+                        android:id="@+id/photoLayoutAJS"
+                        android:layout_width="match_parent"
+                        android:layout_height="220dp"
+                        android:visibility="gone">
+
+                        <ImageView
+                            android:id="@+id/imgPreviewAJS"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/bg_photo"
+                            android:clipToOutline="true"
+                            android:contentDescription="@string/photo_preview"
+                            android:scaleType="centerCrop" />
+
+                        <LinearLayout
+                            android:id="@+id/stampPlaceAJS"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="top|end"
+                            android:layout_marginTop="12dp"
+                            android:layout_marginEnd="12dp"
+                            android:background="@drawable/bg_stamp_dashed"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:minHeight="48dp"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="14dp"
+                            android:rotation="6">
+
+                            <TextView
+                                android:id="@+id/txtStampPlaceAJS"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/barlow_condensed_bold"
+                                android:text="@string/where_to"
+                                android:textAllCaps="true"
+                                android:textColor="@color/tt_text_secondary"
+                                android:textSize="18sp" />
+                        </LinearLayout>
+
+                        <ImageButton
+                            android:id="@+id/btnRemoveImageAJS"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:layout_margin="10dp"
+                            android:background="@drawable/bg_back_circle"
+                            android:contentDescription="@string/remove_photo"
+                            android:src="@drawable/ic_close" />
+                    </FrameLayout>
 
                     <LinearLayout
                         android:id="@+id/placeLayoutAJS"
@@ -183,32 +241,78 @@
             </com.example.salim_handson.PassLayout>
 
             <LinearLayout
-                android:id="@+id/pickPlaceLayoutAJS"
+                android:id="@+id/actionsLayoutAJS"
                 android:layout_width="match_parent"
-                android:layout_height="64dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                android:background="@drawable/bg_card"
-                android:elevation="3dp"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                android:gravity="center"
                 android:orientation="horizontal">
 
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_pin" />
+                <LinearLayout
+                    android:id="@+id/btnSelectImageAJS"
+                    android:layout_width="0dp"
+                    android:layout_height="64dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card"
+                    android:elevation="3dp"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp">
 
-                <TextView
-                    android:id="@+id/txtPickPlaceAJS"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_photo" />
+
+                    <TextView
+                        android:id="@+id/txtSelectImageAJS"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:ellipsize="end"
+                        android:fontFamily="sans-serif-medium"
+                        android:maxLines="1"
+                        android:text="@string/add_photo"
+                        android:textColor="@color/tt_text_primary"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/pickPlaceLayoutAJS"
+                    android:layout_width="0dp"
+                    android:layout_height="64dp"
                     android:layout_marginStart="10dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="@string/pick_place"
-                    android:textColor="@color/tt_text_primary"
-                    android:textSize="14sp" />
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card"
+                    android:elevation="3dp"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_pin" />
+
+                    <TextView
+                        android:id="@+id/txtPickPlaceAJS"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:ellipsize="end"
+                        android:fontFamily="sans-serif-medium"
+                        android:maxLines="1"
+                        android:text="@string/pick_place"
+                        android:textColor="@color/tt_text_primary"
+                        android:textSize="14sp" />
+                </LinearLayout>
             </LinearLayout>
 
             <TextView

@@ -17,7 +17,8 @@ class PassLayout @JvmOverloads constructor(context: Context, attrs: AttributeSet
     LinearLayout(context, attrs) {
 
     private val density = resources.displayMetrics.density
-    private val corner = 20 * density
+    private val passCorner = 20 * density
+    private val postcardCorner = 10 * density
     private val notch = 11 * density
     private val spread = (40 * density).roundToInt()
     private val outline = Path()
@@ -30,14 +31,26 @@ class PassLayout @JvmOverloads constructor(context: Context, attrs: AttributeSet
     private var shadow: Bitmap? = null
     private var drawn = Triple(0, 0, 0f)
 
+    var postcard = false
+        set(value) {
+            if (field == value) return
+            field = value
+            drawn = Triple(0, 0, 0f)
+            requestLayout()
+            invalidate()
+        }
+
     init {
         setWillNotDraw(false)
+        val styled = context.obtainStyledAttributes(attrs, R.styleable.PassLayout)
+        postcard = styled.getBoolean(R.styleable.PassLayout_postcard, false)
+        styled.recycle()
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         super.onLayout(changed, l, t, r, b)
         val tear = findViewById<View>(R.id.viewTearAJS)
-        val next = Triple(width, height, tear.top + tear.height / 2f)
+        val next = Triple(width, height, if (tear == null) 0f else tear.top + tear.height / 2f)
         if (next == drawn || width == 0 || height == 0) return
         drawn = next
         cutOutline(next.third)
@@ -50,6 +63,17 @@ class PassLayout @JvmOverloads constructor(context: Context, attrs: AttributeSet
         canvas.drawPath(outline, fill)
     }
 
+    override fun dispatchDraw(canvas: Canvas) {
+        if (!postcard) {
+            super.dispatchDraw(canvas)
+            return
+        }
+        canvas.save()
+        canvas.clipPath(outline)
+        super.dispatchDraw(canvas)
+        canvas.restore()
+    }
+
     override fun onDrawForeground(canvas: Canvas) {
         canvas.save()
         canvas.clipPath(outline)
@@ -58,12 +82,18 @@ class PassLayout @JvmOverloads constructor(context: Context, attrs: AttributeSet
     }
 
     private fun cutOutline(notchY: Float) {
+        outline.rewind()
+        if (postcard) {
+            outline.addRoundRect(
+                0f, 0f, width.toFloat(), height.toFloat(), postcardCorner, postcardCorner, Path.Direction.CW
+            )
+            return
+        }
         val notches = Path().apply {
             addCircle(0f, notchY, notch, Path.Direction.CW)
             addCircle(width.toFloat(), notchY, notch, Path.Direction.CW)
         }
-        outline.rewind()
-        outline.addRoundRect(0f, 0f, width.toFloat(), height.toFloat(), corner, corner, Path.Direction.CW)
+        outline.addRoundRect(0f, 0f, width.toFloat(), height.toFloat(), passCorner, passCorner, Path.Direction.CW)
         outline.op(notches, Path.Op.DIFFERENCE)
     }
 

@@ -12,7 +12,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
+import android.util.TypedValue
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.SystemBarStyle
@@ -28,6 +30,7 @@ import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.core.view.updatePaddingRelative
 import androidx.core.widget.doAfterTextChanged
+import com.bumptech.glide.Glide
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.Tasks
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -203,7 +206,7 @@ class PostDetails : AppCompatActivity() {
             if (editing != null) stopEditing() else cancelReply()
         }
 
-        findViewById<ImageButton>(R.id.btnPostMenuAJS).setOnClickListener { showStoryMenu(it) }
+        storyMenus().forEach { menu -> menu.setOnClickListener { showStoryMenu(it) } }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -242,9 +245,16 @@ class PostDetails : AppCompatActivity() {
         txtProvince.text = destination?.let { getString(R.string.place_sub, it.province, it.island) }.orEmpty()
         txtProvince.setTextColor(ink)
         findViewById<TextView>(R.id.txtContentAJS).showMentions(post)
+        val txtContent = findViewById<TextView>(R.id.txtContentAJS)
+        txtContent.visibility = if (post.getString("content").isNullOrBlank()) View.GONE else View.VISIBLE
+        val photo = post.getString("image_url")?.takeIf { it.isNotEmpty() }
+        showPostcard(post, photo, destination, ink)
         findViewById<TextView>(R.id.txtDateAJS).text = dateLine(post)
+        val mine = post.getString("user_id") == Session.CURRENT_USER_ID
         findViewById<ImageButton>(R.id.btnPostMenuAJS).visibility =
-            if (post.getString("user_id") == Session.CURRENT_USER_ID) View.VISIBLE else View.GONE
+            if (mine && photo == null) View.VISIBLE else View.GONE
+        findViewById<ImageButton>(R.id.btnPostMenuPhotoAJS).visibility =
+            if (mine && photo != null) View.VISIBLE else View.GONE
 
         likes = post.getLong("likes_count")?.toInt() ?: 0
         findViewById<TextView>(R.id.txtLikesAJS).showLike(post.id, liked, likes)
@@ -253,6 +263,38 @@ class PostDetails : AppCompatActivity() {
         txtComments.contentDescription = resources.getQuantityString(R.plurals.comments_count, comments, comments)
 
         showAuthor(post.getString("user_id").orEmpty())
+    }
+
+    private fun storyMenus() = listOf<ImageButton>(
+        findViewById(R.id.btnPostMenuAJS),
+        findViewById(R.id.btnPostMenuPhotoAJS)
+    )
+
+    private fun showPostcard(post: DocumentSnapshot, photo: String?, destination: Destination?, ink: Int) {
+        val card = findViewById<PassLayout>(R.id.cardPostAJS)
+        val density = resources.displayMetrics.density
+        val postcard = photo != null
+        card.postcard = postcard
+        findViewById<View>(R.id.viewAirmailAJS).visibility = if (postcard) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.photoLayoutAJS).visibility = if (postcard) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.headerLayoutAJS).visibility = if (postcard) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.viewTearAJS).visibility = if (postcard) View.GONE else View.VISIBLE
+        val side = ((if (postcard) 16 else 20) * density).roundToInt()
+        findViewById<View>(R.id.cardBodyAJS).updatePaddingRelative(
+            start = side, end = side, bottom = ((if (postcard) 4 else 11) * density).roundToInt()
+        )
+        findViewById<TextView>(R.id.txtContentAJS).setTextSize(TypedValue.COMPLEX_UNIT_SP, if (postcard) 18f else 20f)
+        if (photo == null) return
+        Glide.with(this).load(photo).centerCrop().into(findViewById<ImageView>(R.id.imgPostAJS))
+        val txtPlace = findViewById<TextView>(R.id.txtStampPlaceAJS)
+        val txtProvince = findViewById<TextView>(R.id.txtStampProvinceAJS)
+        val txtDate = findViewById<TextView>(R.id.txtStampDateAJS)
+        txtPlace.text = post.getString("destination").orEmpty()
+        txtProvince.text = destination?.province.orEmpty()
+        txtDate.text = post.getTimestamp("timestamp")?.toDate()?.let { stampDate(it) }.orEmpty()
+        listOf(txtPlace, txtProvince, txtDate).forEach { it.setTextColor(ink) }
+        findViewById<View>(R.id.stampLayoutAJS).inkOutline(2.5f, ink)
+        findViewById<View>(R.id.stampInnerLayoutAJS).inkOutline(1f, ink)
     }
 
     private fun showAuthor(userId: String) {
@@ -313,16 +355,16 @@ class PostDetails : AppCompatActivity() {
     }
 
     private fun deleteStory(post: DocumentSnapshot) {
-        val btnPostMenu = findViewById<ImageButton>(R.id.btnPostMenuAJS)
+        val menus = storyMenus()
         val app = applicationContext
         val uid = Session.CURRENT_USER_ID
         val place = post.getString("destination").orEmpty()
         deletingStory = true
-        btnPostMenu.isEnabled = false
+        menus.forEach { it.isEnabled = false }
 
         fun failed(e: Exception) {
             deletingStory = false
-            btnPostMenu.isEnabled = true
+            menus.forEach { it.isEnabled = true }
             app.showError("delete your story", e)
         }
 

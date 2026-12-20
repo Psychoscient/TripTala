@@ -27,14 +27,15 @@ TripTala is a course project and is still being built, screen by screen.
 | Search stories by place, traveler or words | Built |
 | App icon | Built |
 | Edit profile and menu buttons on your own profile | Built |
-| Photos on stories | Planned |
+| Photos on stories, shown as postcards on the feed and story page | Built |
 | Profile picture and cover photo | Planned |
 
 ## Built with
 
 - Kotlin with XML layouts
 - Material Components
-- Firebase Authentication and Cloud Firestore (Cloud Storage for photos later)
+- Firebase Authentication and Cloud Firestore
+- Cloudinary (unsigned uploads) for story photos, shown with Glide
 - Credential Manager for Google sign-in
 - Minimum SDK 24 (Android 7.0), target SDK 37
 
@@ -49,7 +50,8 @@ You need Android Studio and your own Firebase project.
 5. Add your debug SHA-1 and SHA-256 fingerprints to the Android app, then download `google-services.json` again. Google sign-in needs this.
 6. Create a Cloud Firestore database and paste `firebase/firestore.rules` into its Rules tab.
 7. Run the app on an emulator or a device.
-8. The first time you use an island filter on the feed, Firestore needs a composite index. Create it from the link in the Logcat error.
+8. For photos, create a free Cloudinary account and an unsigned upload preset (images only), then put your cloud name and preset name in `cloudinary_cloud_name` and `cloudinary_upload_preset` in `app/src/main/res/values/strings.xml`. Never put the API secret in the app.
+9. The first time you use an island filter on the feed, Firestore needs a composite index. Create it from the link in the Logcat error.
 
 ## Project layout
 
